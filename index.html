@@ -311,6 +311,7 @@ main>.meta,#view>.meta{opacity:.8}
       <button class="tab" data-t="users"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Kullanıcılar</button>
       <button class="tab" data-t="help"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2-2.4 3.6M12 17h.01"/></svg>Yardım<span class="bd hidden" id="bdHelp"></span></button>
       <button class="tab" data-t="feedback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Geri bildirim<span class="bd hidden" id="bdFb"></span></button>
+      <button class="tab" data-t="crash"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>Çökmeler</button>
     </nav>
     <div class="sidefoot">Giriş yapan<b id="who2"></b><span>sürüm 24</span></div>
   </aside>
@@ -879,6 +880,17 @@ function viewCatReqs() {
 /* ── Yardım mesajları ── */
 function viewHelps() { return helpList((S.helps || []).filter(r => !isFb(r)), helpFilter, 'help'); }
 function viewFeedback() { return helpList((S.helps || []).filter(isFb), fbFilter, 'fb'); }
+/* ── Çökmeler: Crashlytics verisi tarayıcıdan okunamaz (Google dışarıya sadece
+   ücretli BigQuery aktarımıyla veriyor), bu yüzden konsola kısa yol ── */
+const CRASH_URL = 'https://console.firebase.google.com/project/tadinasil-1e8c3/crashlytics/app/android:com.tadinasil.app/issues';
+function viewCrash() {
+  return `<div class="rep" style="max-width:640px">
+    <div style="font-weight:800;font-size:16px">Çökme raporları Firebase Crashlytics'te</div>
+    <p style="color:var(--mut);margin:8px 0 14px">Uygulama mağazadan indirilen sürümde kapanır ya da hata verirse rapor otomatik olarak Crashlytics'e gider: hangi ekranda, hangi telefonda, kaç kişide olduğu orada görünür. Bu veriler Google'dan panele çekilemiyor, o yüzden aşağıdaki düğme seni doğrudan uygulamanın çökme sayfasına götürür.</p>
+    <div class="acts"><a class="btn" style="text-decoration:none" href="${CRASH_URL}" target="_blank" rel="noopener">Crashlytics'i aç</a></div>
+    <p style="color:var(--mut);font-size:12px;margin-top:12px">İpucu: Sayfada "Issues" listesindeki her satır bir hata türüdür. "Users" sütunu kaç kişiyi etkilediğini gösterir; en çok kişiyi etkileyenden başla.</p>
+  </div>`;
+}
 function helpList(all, filt, kind) {
   const l = all.filter(r => filt === 'all' || (filt === 'new' ? r.status === 'new' : r.status !== 'new'));
   const card = r => `<div class="rep"><div class="t"><span class="mono">${fmtDT(r.time)}</span>${stPill(r.status)}<span class="pill ${r.topic === 'Hata bildirimi' ? 'r' : 'b'}">${esc(r.topic)}</span></div>
@@ -923,7 +935,7 @@ function viewUsers() {
 
 function render() {
   if (!S) return;
-  const v = {overview: viewOverview, analiz: viewAnaliz, products: viewProducts, reviews: viewReviews, accounts: viewAccounts, risk: viewRisk, reports: viewReports, banned: viewBanned, users: viewUsers, blocks: viewBlocks, catreq: viewCatReqs, help: viewHelps, feedback: viewFeedback, photos: viewPhotos}[tab];
+  const v = {overview: viewOverview, analiz: viewAnaliz, products: viewProducts, reviews: viewReviews, accounts: viewAccounts, risk: viewRisk, reports: viewReports, banned: viewBanned, users: viewUsers, blocks: viewBlocks, catreq: viewCatReqs, help: viewHelps, feedback: viewFeedback, crash: viewCrash, photos: viewPhotos}[tab];
   const nb = groupReports().length; const bd = $('#bdRep'); bd.textContent = nb; bd.classList.toggle('hidden', !nb);
   { const nr = riskItems().length; const b2 = $('#bdRisk'); b2.textContent = nr; b2.classList.toggle('hidden', !nr); }
   { const np = photoItems().filter(x => x.time > phSeen() && !x.chk).length; const b5 = $('#bdPh'); b5.textContent = np > 99 ? '99+' : np; b5.classList.toggle('hidden', !np); }
