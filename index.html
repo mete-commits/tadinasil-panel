@@ -319,6 +319,8 @@ main>.meta,#view>.meta{opacity:.8}
       <button class="tab" data-t="accounts"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 14.2A5 5 0 0 1 22 19"/></svg>Hesaplar</button>
       <button class="tab" data-t="users"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Kullanıcılar</button>
       <button class="tab" data-t="help"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2-2.4 3.6M12 17h.01"/></svg>Yardım<span class="bd hidden" id="bdHelp"></span></button>
+      <button class="tab" data-t="feedback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Geri bildirim<span class="bd hidden" id="bdFb"></span></button>
+      <button class="tab" data-t="crash"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>Çökmeler<span class="bd hidden" id="bdCrash"></span></button>
     </nav>
     <div class="sidefoot">Giriş yapan<b id="who2"></b><span>sürüm 24</span></div>
   </aside>
@@ -856,7 +858,10 @@ function viewPhotos() {
 const normTr = t => String(t || '').toLocaleLowerCase('tr').replace(/[^a-zçğıöşü0-9]+/g, ' ').trim();
 const stLabel = {new: ['yeni', 'b'], ok: ['kabul edildi', 'g'], no: ['reddedildi', 'r'], answered: ['cevaplandı', 'g'], done: ['çözüldü', 'g']};
 const stPill = st => { const [t, c] = stLabel[st] || [st, '']; return `<span class="pill ${c}">${esc(t)}</span>`; };
-let catFilter = 'new', helpFilter = 'new';
+let catFilter = 'new', helpFilter = 'new', fbFilter = 'new';
+// Uygulamadaki ☰ → "Öneri / hata bildir" bu konularla gönderir (main.dart kFeedbackTopics)
+const FB_TOPICS = ['Öneri', 'Hata bildirimi'];
+const isFb = r => FB_TOPICS.includes(r.topic);
 const CAT_PTS = 4; // uygulamadaki kPtsCategory ile aynı
 function viewCatReqs() {
   const all = S.catReqs || [];
@@ -882,10 +887,48 @@ function viewCatReqs() {
 }
 
 /* ── Yardım mesajları ── */
-function viewHelps() {
-  const all = S.helps || [];
-  const l = all.filter(r => helpFilter === 'all' || (helpFilter === 'new' ? r.status === 'new' : r.status !== 'new'));
-  const card = r => `<div class="rep"><div class="t"><span class="mono">${fmtDT(r.time)}</span>${stPill(r.status)}<span class="pill b">${esc(r.topic)}</span></div>
+function viewHelps() { return helpList((S.helps || []).filter(r => !isFb(r)), helpFilter, 'help'); }
+function viewFeedback() { return helpList((S.helps || []).filter(isFb), fbFilter, 'fb'); }
+/* ── Çökmeler: uygulama yakaladığı ciddi hataların kısa özetini `crashes`
+   koleksiyonuna yazar (kullanıcı kimliği yok). Aynı hata tek satırda toplanır.
+   Telefonun uygulamayı tamamen kapattığı nadir yerel çökmeler sadece Crashlytics'te. ── */
+const CRASH_URL = 'https://console.firebase.google.com/project/tadinasil-1e8c3/crashlytics/app/android:com.tadinasil.app/issues';
+let crashOpen = null;
+function crashGroups() {
+  const g = new Map();
+  (S.crashes || []).forEach(c => {
+    const k = c.type + '|' + c.where;
+    const o = g.get(k) || g.set(k, {key: k, type: c.type, where: c.where, msg: c.msg, stack: c.stack, items: [], fatal: false}).get(k);
+    o.items.push(c); if (c.fatal) o.fatal = true;
+  });
+  return [...g.values()].map(o => {
+    const t = o.items.map(x => x.time ? x.time.getTime() : 0);
+    const uniq = a => [...new Set(a.filter(Boolean))];
+    return {...o, last: new Date(Math.max(...t)), devices: uniq(o.items.map(x => x.device)), oses: uniq(o.items.map(x => x.os)), apps: uniq(o.items.map(x => x.app))};
+  }).sort((a, b) => b.last - a.last);
+}
+function viewCrash() {
+  const all = S.crashes || [], gs = crashGroups(), day = Date.now() - 86400e3;
+  const short = w => esc(String(w).replace(/^#\d+\s+/, '').replace(/\s*\(package:market_yorum\//, ' (').slice(0, 140));
+  const card = o => `<div class="rep"><div class="t"><span class="mono">${fmtDT(o.last)}</span>
+      <span class="pill ${o.fatal ? 'r' : 'b'}">${o.fatal ? 'ciddi' : 'hata'}</span>
+      <span class="pill b">${nf(o.items.length)} kez</span>
+      ${o.items.some(x => x.time && x.time.getTime() > day) ? '<span class="pill p">son 24 saat</span>' : ''}</div>
+    <div style="margin-top:6px"><b>${esc(o.type)}</b> <span style="color:var(--mut);font-size:12px">· ${short(o.where) || 'yer bilinmiyor'}</span></div>
+    <blockquote style="white-space:pre-wrap">${esc(o.msg)}</blockquote>
+    <div style="font-size:12px;color:var(--mut)">Telefonlar: ${esc(o.devices.slice(0, 6).join(', ') || '—')}${o.devices.length > 6 ? ' +' + (o.devices.length - 6) : ''} · ${esc(o.oses.join(', ') || '—')} · Uygulama: ${esc(o.apps.join(', ') || '—')}</div>
+    ${crashOpen === o.key ? `<pre style="white-space:pre-wrap;font-size:11px;margin-top:8px;max-height:260px;overflow:auto">${esc(o.stack || '(yığın kaydı yok)')}</pre>` : ''}
+    <div class="acts">
+      <button class="btn ghost sm" data-act="crashst" data-k="${esc(o.key)}">${crashOpen === o.key ? 'Ayrıntıyı gizle' : 'Ayrıntı'}</button>
+      <button class="btn red sm" data-act="crashdel" data-k="${esc(o.key)}">Çözüldü, sil</button></div></div>`;
+  return `<div class="meta">${nf(gs.length)} farklı hata · ${nf(all.length)} kayıt · ${nf(all.filter(c => c.time && c.time.getTime() > day).length)} tanesi son 24 saatte · 90 günden eski kayıtlar kendiliğinden silinir</div>
+    <div class="acts" style="margin-bottom:6px"><a class="btn ghost sm" style="text-decoration:none" href="${CRASH_URL}" target="_blank" rel="noopener">Crashlytics'te aç</a>
+    <span style="font-size:12px;color:var(--mut);align-self:center">Telefonun uygulamayı tamamen kapattığı nadir çökmeler sadece orada görünür.</span></div>
+    ${gs.map(card).join('') || '<div class="empty">Kayıtlı çökme yok 🎉</div>'}`;
+}
+function helpList(all, filt, kind) {
+  const l = all.filter(r => filt === 'all' || (filt === 'new' ? r.status === 'new' : r.status !== 'new'));
+  const card = r => `<div class="rep"><div class="t"><span class="mono">${fmtDT(r.time)}</span>${stPill(r.status)}<span class="pill ${r.topic === 'Hata bildirimi' ? 'r' : 'b'}">${esc(r.topic)}</span></div>
     <div style="margin-top:6px"><b>${esc(r.user || 'bilinmiyor')}</b>${r.phone ? ` <span style="color:var(--mut);font-size:12px">· ${esc(r.phone)}</span>` : ''}
       ${r.uid && S.accounts.some(a => a.uid === r.uid) ? ` <button class="btn ghost sm" data-act="helpacc" data-uid="${esc(r.uid)}">Hesabı gör</button>` : ''}</div>
     <blockquote style="white-space:pre-wrap">${esc(r.text)}</blockquote>
@@ -894,8 +937,8 @@ function viewHelps() {
       <button class="btn sm" data-act="helpre" data-id="${esc(r.id)}">${r.reply ? 'Tekrar cevapla' : 'Cevapla'}</button>
       ${r.status !== 'done' ? `<button class="btn ghost sm" data-act="helpdone" data-id="${esc(r.id)}">Çözüldü</button>` : ''}
       <button class="btn red sm" data-act="helpdel" data-id="${esc(r.id)}">Sil</button></div></div>`;
-  return `<div class="meta">${nf(all.filter(r => r.status === 'new').length)} cevap bekleyen · ${nf(all.length)} toplam mesaj · cevabın kullanıcıya uygulama içi bildirim olarak gider</div>
-    <div class="acts" style="margin-bottom:6px">${[['new', 'Cevap bekleyen'], ['done', 'Cevaplananlar'], ['all', 'Hepsi']].map(([k, t]) => `<button class="btn sm ${helpFilter === k ? '' : 'ghost'}" data-act="helpf" data-f="${k}">${t}</button>`).join('')}</div>
+  return `<div class="meta">${nf(all.filter(r => r.status === 'new').length)} cevap bekleyen · ${nf(all.length)} toplam ${kind === 'fb' ? 'öneri ve hata bildirimi' : 'mesaj'} · cevabın kullanıcıya uygulama içi bildirim olarak gider</div>
+    <div class="acts" style="margin-bottom:6px">${[['new', 'Cevap bekleyen'], ['done', 'Cevaplananlar'], ['all', 'Hepsi']].map(([k, t]) => `<button class="btn sm ${filt === k ? '' : 'ghost'}" data-act="helpf" data-k="${kind}" data-f="${k}">${t}</button>`).join('')}</div>
     ${l.map(card).join('') || '<div class="empty">Burada mesaj yok 🎉</div>'}`;
 }
 
@@ -927,12 +970,14 @@ function viewUsers() {
 
 function render() {
   if (!S) return;
-  const v = {overview: viewOverview, analiz: viewAnaliz, products: viewProducts, reviews: viewReviews, accounts: viewAccounts, risk: viewRisk, reports: viewReports, banned: viewBanned, users: viewUsers, blocks: viewBlocks, catreq: viewCatReqs, help: viewHelps, photos: viewPhotos}[tab];
+  const v = {overview: viewOverview, analiz: viewAnaliz, products: viewProducts, reviews: viewReviews, accounts: viewAccounts, risk: viewRisk, reports: viewReports, banned: viewBanned, users: viewUsers, blocks: viewBlocks, catreq: viewCatReqs, help: viewHelps, feedback: viewFeedback, crash: viewCrash, photos: viewPhotos}[tab];
   const nb = groupReports().length; const bd = $('#bdRep'); bd.textContent = nb; bd.classList.toggle('hidden', !nb);
   { const nr = riskItems().length; const b2 = $('#bdRisk'); b2.textContent = nr; b2.classList.toggle('hidden', !nr); }
   { const np = photoItems().filter(x => x.time > phSeen() && !x.chk).length; const b5 = $('#bdPh'); b5.textContent = np > 99 ? '99+' : np; b5.classList.toggle('hidden', !np); }
   { const nc = (S.catReqs || []).filter(r => r.status === 'new').length; const b3 = $('#bdCat'); b3.textContent = nc; b3.classList.toggle('hidden', !nc); }
-  { const nh = (S.helps || []).filter(r => r.status === 'new').length; const b4 = $('#bdHelp'); b4.textContent = nh; b4.classList.toggle('hidden', !nh); }
+  { const nh = (S.helps || []).filter(r => r.status === 'new' && !isFb(r)).length; const b4 = $('#bdHelp'); b4.textContent = nh; b4.classList.toggle('hidden', !nh); }
+  { const nc = (S.crashes || []).filter(c => c.time && c.time.getTime() > Date.now() - 86400e3).length; const b6 = $('#bdCrash'); b6.textContent = nc; b6.classList.toggle('hidden', !nc); }
+  { const nf2 = (S.helps || []).filter(r => r.status === 'new' && isFb(r)).length; const b5 = $('#bdFb'); b5.textContent = nf2; b5.classList.toggle('hidden', !nf2); }
   $('#view').innerHTML = v();
   const bind = (id, ev, fn) => { const e = $(id); if (e) e.addEventListener(ev, fn); };
   bind('#pq', 'input', e => { pq = e.target.value; lim.products = 60; keepFocus(render, '#pq'); });
@@ -980,7 +1025,13 @@ document.addEventListener('click', async e => {
   if (act === 'phpdel') { const r = await ask({title: 'Ürünün fotoğrafları silinsin mi?', body: 'Ürün kalır, sadece fotoğrafları ve küçük resmi silinir.', ok: 'Sil', danger: true}); if (r.ok) run(() => A.delProductPhotos(d.pid), 'Ürün fotoğrafları silindi'); return; }
   if (act === 'phrdel') { const r = await ask({title: 'Yorumun fotoğrafları silinsin mi?', body: 'Yorum kalır, sadece fotoğrafları silinir.', ok: 'Sil', danger: true}); if (r.ok) run(() => A.delReviewPhotos(d.pid, d.id), 'Yorum fotoğrafları silindi'); return; }
   if (act === 'catf') { catFilter = d.f; render(); return; }
-  if (act === 'helpf') { helpFilter = d.f; render(); return; }
+  if (act === 'crashst') { crashOpen = crashOpen === d.k ? null : d.k; render(); return; }
+  if (act === 'crashdel') {
+    const g = crashGroups().find(o => o.key === d.k); if (!g) return;
+    const r = await ask({title: 'Bu hatanın kayıtları silinsin mi?', body: g.items.length + ' kayıt silinir. Hata tekrar olursa yeniden görünür.', ok: 'Sil', danger: true});
+    if (r.ok) run(() => A.delCrashes(g.items.map(x => x.id)), 'Silindi'); return;
+  }
+  if (act === 'helpf') { if (d.k === 'fb') fbFilter = d.f; else helpFilter = d.f; render(); return; }
   if (act === 'helpacc') { openAccount(d.uid); return; }
   if (act === 'catok' || act === 'catno') {
     const r0 = (S.catReqs || []).find(x => x.id === d.id); if (!r0) return;
@@ -1119,9 +1170,13 @@ function demoData() {
   bk(3, 16, 20); bk(7, 4, 30); bk(11, 2, 50);
   const catReqs = [['Bebek ürünleri', 'Bebek maması ve bezleri için ayrı kategori olsa çok iyi olur, sürekli arıyorum.'], ['Bebek Ürünleri', 'Mama ve ıslak mendil yorumlarını bir arada görmek isterim.'], ['Temizlik', 'Deterjan ve bulaşık tableti yorumları için.'], ['Evcil hayvan', 'Kedi maması fiyatlarını karşılaştırmak istiyorum.']]
     .map(([cat, why], i) => ({id: 'c' + i, uid: accounts[i + 3].uid, user: accounts[i + 3].name, cat, why, time: new Date(Date.now() - 3600e3 * (5 + i * 7)), status: i === 3 ? 'ok' : 'new', reply: ''}));
-  const helps = [['Uygulama hatası', 'Ürün sayfasını açınca fotoğraf bazen yüklenmiyor, gri ekran kalıyor. İnternetim iyi. Geri çıkıp girince düzeliyor.', 'Redmi Note 9'], ['Hesabım', 'Telefon numaramı değiştirdim, eski numarayla girdiğim hesaba nasıl ulaşabilirim? Yorumlarım kaybolmasın.', ''], ['Öneri', 'Ürünleri fiyata göre sıralama seçeneği olsa harika olur, özellikle en ucuz marketi görmek için.', 'Samsung A12']]
+  const helps = [['Uygulama hatası', 'Ürün sayfasını açınca fotoğraf bazen yüklenmiyor, gri ekran kalıyor. İnternetim iyi. Geri çıkıp girince düzeliyor.', 'Redmi Note 9'], ['Hesabım', 'Telefon numaramı değiştirdim, eski numarayla girdiğim hesaba nasıl ulaşabilirim? Yorumlarım kaybolmasın.', ''], ['Hata bildirimi', 'Karşılaştır ekranında ikinci ürünü seçince geri tuşu ana sayfaya atıyor.', 'Xiaomi Redmi 9'], ['Öneri', 'Ürünleri fiyata göre sıralama seçeneği olsa harika olur, özellikle en ucuz marketi görmek için.', 'Samsung A12']]
     .map(([topic, text, phone], i) => ({id: 'h' + i, uid: accounts[i + 10].uid, user: accounts[i + 10].name, topic, text, phone, time: new Date(Date.now() - 3600e3 * (2 + i * 9)), status: i === 2 ? 'answered' : 'new', reply: i === 2 ? 'Teşekkürler, listemize aldık!' : ''}));
-  return {catReqs, helps, blocks, products, reviews, accounts, reports, banned: [{id: 'u9', name: accounts[9].name, reason: 'Spam', time: new Date(Date.now() - 86400e3 * 3)}, {id: 'u14', name: accounts[14].name, reason: '', time: new Date(Date.now() - 86400e3 * 8)}], dau, totals: {accounts: 74, taste: 21, pvotes: 640}};
+  const crashes = [
+    {id: 'c1', type: 'RangeError', msg: 'RangeError (index): Invalid value: Valid value range is empty: 0', where: '#3 _SimilarProducts.build (package:market_yorum/main.dart:6640)', stack: '#0 List.[] \n#3 _SimilarProducts.build (package:market_yorum/main.dart:6640)', fatal: true, device: 'samsung SM-A125F', os: 'Android 12', app: '1.0.0+3', time: new Date(Date.now() - 3600e3)},
+    {id: 'c2', type: 'RangeError', msg: 'RangeError (index): Invalid value: Valid value range is empty: 0', where: '#3 _SimilarProducts.build (package:market_yorum/main.dart:6640)', stack: '', fatal: true, device: 'Xiaomi Redmi 9', os: 'Android 11', app: '1.0.0+3', time: new Date(Date.now() - 86400e3 * 2)},
+    {id: 'c3', type: '_TypeError', msg: "type 'Null' is not a subtype of type 'String'", where: '#1 Product.fromMap (package:market_yorum/main.dart:1022)', stack: '', fatal: true, device: 'OPPO CPH2743', os: 'Android 15', app: '1.0.0+2', time: new Date(Date.now() - 86400e3 * 5)}];
+  return {catReqs, helps, crashes, blocks, products, reviews, accounts, reports, banned: [{id: 'u9', name: accounts[9].name, reason: 'Spam', time: new Date(Date.now() - 86400e3 * 3)}, {id: 'u14', name: accounts[14].name, reason: '', time: new Date(Date.now() - 86400e3 * 8)}], dau, totals: {accounts: 74, taste: 21, pvotes: 640}};
 }
 
 /* ── gerçek mod: canlı (onSnapshot) dinleme ── */
@@ -1134,9 +1189,10 @@ const mapCatReq = d => {const m = d.data(); return {id: d.id, uid: m.uid || '', 
 const mapHelp = d => {const m = d.data(); return {id: d.id, uid: m.uid || '', user: m.user || '', topic: m.topic || '', text: m.text || '', phone: m.phone || '', time: ts(m.time), status: m.status || 'new', reply: m.reply || ''};};
 const mapReport = d => {const m = d.data(); return {id: d.id, reporter: m.reporter || '', reporterUid: m.reporterUid || '', reviewId: m.reviewId || '', productId: m.productId, productName: m.productName || '', reviewer: m.reviewer || '', reviewerUid: m.reviewerUid || '', reason: m.reason || '', excerpt: m.excerpt || '', time: ts(m.time)};};
 const mapBlock = d => {const m = d.data(); return {id: d.id, blockerUid: m.blockerUid || '', blockerName: m.blockerName || '', blockedUid: m.blockedUid || '', blockedName: m.blockedName || '', time: ts(m.time)};};
+const mapCrash = d => {const m = d.data(); return {id: d.id, type: m.type || 'Hata', msg: m.msg || '', where: m.where || '', stack: m.stack || '', fatal: !!m.fatal, device: m.device || '', os: m.os || '', app: m.app || '', time: ts(m.time)};};
 const mapBanned = d => {const m = d.data(); return {id: d.id, name: m.name || '', reason: m.reason || '', time: ts(m.time)};};
 
-const raw = {products: [], reviews: [], accounts: [], reports: [], banned: [], blocks: [], catReqs: [], helps: [], taste: 0, pvotes: 0};
+const raw = {products: [], reviews: [], accounts: [], reports: [], banned: [], blocks: [], catReqs: [], helps: [], crashes: [], taste: 0, pvotes: 0};
 let demoRaw = null, subs = [], countT = null, recT = null, lastUpd = null, liveOk = true;
 const HINT = '\n\nFirestore kurallarının son sürümünün yayınlandığından ve hesabının admins koleksiyonunda olduğundan emin ol.';
 const warns = {};
@@ -1192,7 +1248,17 @@ function startLive() {
   sub(collectionGroup(db, 'blocks'), 'blocks', mapBlock, 'Engeller');
   sub(query(collection(db, 'categoryRequests'), orderBy('time', 'desc'), limit(1000)), 'catReqs', mapCatReq, 'Kategori başvuruları');
   sub(query(collection(db, 'helpRequests'), orderBy('time', 'desc'), limit(1000)), 'helps', mapHelp, 'Yardım mesajları');
+  sub(query(collection(db, 'crashes'), orderBy('time', 'desc'), limit(1000)), 'crashes', mapCrash, 'Çökmeler');
+  cleanCrashes();
   counts(); countT = setInterval(counts, 60000);
+}
+// KVKK: çökme özetleri en geç 90 gün sonra silinir. Panel her açılışta eskileri temizler.
+async function cleanCrashes() {
+  try {
+    const {db, FS} = fb, old = FS.Timestamp.fromMillis(Date.now() - 90 * 86400e3);
+    const q = await FS.getDocs(FS.query(FS.collection(db, 'crashes'), FS.where('time', '<', old), FS.limit(400)));
+    if (!q.empty) await delAll(q.docs.map(x => x.ref));
+  } catch {}
 }
 function stopLive() { subs.forEach(u => { try { u(); } catch {} }); subs = []; clearInterval(countT); S = null; }
 
@@ -1277,6 +1343,10 @@ const A = {
   async delReq(col, key, id) {
     if (DEMO) { demoRaw[key] = demoRaw[key].filter(x => x.id !== id); return recompute(); }
     await fb.FS.deleteDoc(fb.FS.doc(fb.db, col, id));
+  },
+  async delCrashes(ids) {
+    if (DEMO) { demoRaw.crashes = demoRaw.crashes.filter(x => !ids.includes(x.id)); return recompute(); }
+    await delAll(ids.map(id => fb.FS.doc(fb.db, 'crashes', id)));
   },
   async dismiss(id) {
     if (DEMO) { demoRaw.reports = demoRaw.reports.filter(r => r.id !== id); return recompute(); }
