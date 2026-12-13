@@ -85,6 +85,19 @@ html[data-glass="on"] #drawer{background:rgba(4,5,12,.55)}
 .gsw input:checked + .gtr{background:linear-gradient(135deg,#ff7a1a,#19c9b8)}
 .gsw input:checked + .gtr i{transform:translateX(18px)}
 .gsw input:focus-visible + .gtr{outline:2px solid #2c7aa8;outline-offset:2px}
+/* Glass açıkken arka plana renkli lekeler ve ızgara: kırılma görünsün diye */
+html[data-glass="on"] body::before{background:
+  radial-gradient(520px 420px at 14% 14%,rgba(255,122,26,.55) 0%,transparent 70%),
+  radial-gradient(460px 380px at 88% 24%,rgba(255,64,140,.42) 0%,transparent 70%),
+  radial-gradient(620px 520px at 78% 88%,rgba(25,201,184,.50) 0%,transparent 70%),
+  radial-gradient(520px 460px at 18% 86%,rgba(92,110,255,.42) 0%,transparent 70%),
+  linear-gradient(135deg,var(--bgA),var(--bgB) 52%,var(--bgC))}
+html[data-glass="on"] body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.16) 0 1px,transparent 1px 38px),repeating-linear-gradient(90deg,rgba(255,255,255,.16) 0 1px,transparent 1px 38px)}
+html[data-glass="on"] .panel,html[data-glass="on"] .card,html[data-glass="on"] .tc,html[data-glass="on"] .side,html[data-glass="on"] .seg{
+  background:linear-gradient(155deg,rgba(255,255,255,.34),rgba(255,255,255,.08) 38%,rgba(255,255,255,.18));
+  border:1px solid rgba(255,255,255,.55);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1px rgba(255,255,255,.12),inset 0 -14px 24px -12px rgba(255,255,255,.35),0 18px 40px rgba(10,20,40,.28)}
 /* giriş ekranı: tema ne olursa olsun siyah */
 #gate,#login{position:fixed;inset:0;z-index:60;overflow-y:auto;background:#000;color:#f3f3f5;
   --card:#0c0c0e;--bg2:#15151a;--sheet:#0c0c0e;
