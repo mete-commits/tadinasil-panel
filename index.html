@@ -430,11 +430,21 @@ main>.meta,#view>.meta{opacity:.8}
     var fi=document.createElementNS(ns,'feImage');
     fi.setAttribute('href',map(w,h,r,bz));fi.setAttribute('x','0');fi.setAttribute('y','0');
     fi.setAttribute('width',w);fi.setAttribute('height',h);fi.setAttribute('preserveAspectRatio','none');fi.setAttribute('result','m');
-    var dm=document.createElementNS(ns,'feDisplacementMap');
-    dm.setAttribute('in','SourceGraphic');dm.setAttribute('in2','m');dm.setAttribute('scale',String(Math.round(bz*1.5)));
-    dm.setAttribute('xChannelSelector','R');dm.setAttribute('yChannelSelector','G');
-    f.appendChild(fi);f.appendChild(dm);defs.appendChild(f);
-    return (cache[key]='url(#'+id+') blur(1.5px) saturate(1.8) brightness(1.06)');
+    // 3 geçişli RGB ayrışması (kromatik sapma): kırmızı, yeşil, mavi kanal farklı ölçekte bükülür
+    function el(t,a){var e=document.createElementNS(ns,t);for(var k in a)e.setAttribute(k,a[k]);f.appendChild(e);return e}
+    f.appendChild(fi);
+    var sc=Math.round(bz*1.5);
+    el('feDisplacementMap',{in:'SourceGraphic',in2:'m',scale:Math.round(sc*0.92),xChannelSelector:'R',yChannelSelector:'G',result:'dr'});
+    el('feDisplacementMap',{in:'SourceGraphic',in2:'m',scale:sc,xChannelSelector:'R',yChannelSelector:'G',result:'dg'});
+    el('feDisplacementMap',{in:'SourceGraphic',in2:'m',scale:Math.round(sc*1.08),xChannelSelector:'R',yChannelSelector:'G',result:'db'});
+    el('feColorMatrix',{in:'dr',type:'matrix',values:'1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0',result:'kr'});
+    el('feColorMatrix',{in:'dg',type:'matrix',values:'0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0',result:'kg'});
+    el('feColorMatrix',{in:'db',type:'matrix',values:'0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0',result:'kb'});
+    el('feComposite',{in:'kr',in2:'kg',operator:'arithmetic',k1:0,k2:1,k3:1,k4:0,result:'rg'});
+    el('feComposite',{in:'rg',in2:'kb',operator:'arithmetic',k1:0,k2:1,k3:1,k4:0,result:'out'});
+    el('feGaussianBlur',{in:'out',stdDeviation:0.4});
+    defs.appendChild(f);
+    return (cache[key]='url(#'+id+') saturate(1.8) brightness(1.06)');
   }
   function clear(){ document.querySelectorAll('[data-lg]').forEach(function(e){e.style.backdropFilter='';e.style.webkitBackdropFilter='';e.removeAttribute('data-lg');if(ro)ro.unobserve(e)}); }
   function scan(){
