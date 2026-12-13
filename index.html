@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f3a52">
-<script>(function(){var t="buz";try{t=localStorage.getItem("tp_theme")||"buz"}catch(e){}if(t!=="bordo")t="buz";document.documentElement.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="bordo"?"#7d4c52":"#0f3a52";})();</script>
+<script>(function(){var t="buz";try{t=localStorage.getItem("tp_theme")||"buz"}catch(e){}if(t!=="bordo"&&t!=="cam")t="buz";document.documentElement.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="bordo"?"#7d4c52":t==="cam"?"#07080f":"#0f3a52";})();</script>
 <meta name="robots" content="noindex,nofollow">
 <title>Raf Karnesi • Yönetim Paneli</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-/* ── Raf Karnesi panel · sürüm 24 · iki tema: Buz (mavi cam) ve Bordo (sıcak cam) ── */
+/* ── Raf Karnesi panel · sürüm 25 · iki tema: Buz (mavi cam) ve Bordo (sıcak cam) ── */
 :root,[data-theme="buz"]{
   --bgA:#0d3346;--bgB:#1a5b78;--bgC:#0f3a52;--glowA:#4fb0d0;--glowB:#2c7aa8;
   --side:rgba(9,38,55,.46);--sideFg:#f2f9fc;--sideMut:#a9c9d8;--sideOn:rgba(255,255,255,.92);--sideOnFg:#0d2230;--sideHover:rgba(255,255,255,.12);
@@ -59,6 +59,32 @@ a{color:var(--blue)}
 .btn:disabled{opacity:.5}
 .err{margin-top:14px;color:var(--red);font-size:13px;text-align:left;white-space:pre-wrap;word-break:break-word}
 
+
+/* ── Cam teması: gerçek "liquid glass" ── kenarlarda arkadakini büküp kıran cam.
+   Chrome/Edge'de SVG kırılma filtresi, diğer tarayıcılarda sade buzlu cam. */
+/* kırılmanın görünmesi için zeminde ince bir ızgara */
+html[data-glass="on"] main{background:transparent;border-color:transparent}
+html[data-glass="on"] .side,html[data-glass="on"] .panel,html[data-glass="on"] .card,html[data-glass="on"] .tc,html[data-glass="on"] .seg,html[data-glass="on"] .top .ib{
+  background:linear-gradient(160deg,rgba(255,255,255,.15),rgba(255,255,255,.03) 42%,rgba(255,255,255,.06));
+  border:1px solid rgba(255,255,255,.20);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 1px 0 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(0,0,0,.28),0 14px 34px rgba(0,0,0,.38);
+  -webkit-backdrop-filter:blur(16px) saturate(1.7);backdrop-filter:blur(16px) saturate(1.7)}
+html[data-glass="on"] .tc.feat{background:linear-gradient(135deg,rgba(255,122,26,.42),rgba(255,64,140,.30));border-color:rgba(255,255,255,.28)}
+html[data-glass="on"] .seg button.on{background:rgba(255,255,255,.92);color:#0b0b14}
+.gsw-x{background:conic-gradient(from 200deg,#ff7a1a,#ff408c,#5c6eff,#19c9b8,#ff7a1a)}
+html[data-glass="on"] tr.cl:hover td{background:rgba(255,255,255,.07)}
+html[data-glass="on"] .pill.g{color:#8ff0b8}html[data-glass="on"] .pill.b{color:#a9c6ff}html[data-glass="on"] .pill.p{color:#ffa6cc}html[data-glass="on"] .pill.r{color:#ffb0b0}
+html[data-glass="on"] .btn.red{color:#ffb0b0}
+html[data-glass="on"] .ai.bad{color:#ffb0b0}html[data-glass="on"] .ai.ok{color:#9af0bf}
+html[data-glass="on"] .warn{background:rgba(255,170,90,.14);border-color:rgba(255,170,90,.35);color:#ffd9b3}
+html[data-glass="on"] #drawer{background:rgba(4,5,12,.55)}
+.gsw{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:700;color:inherit;margin-left:10px;user-select:none;position:relative;vertical-align:middle}
+.gsw input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+.gsw .gtr{width:40px;height:22px;border-radius:99px;background:rgba(127,127,140,.35);position:relative;transition:.2s;border:1px solid rgba(255,255,255,.4);flex:none}
+.gsw .gtr i{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.gsw input:checked + .gtr{background:linear-gradient(135deg,#ff7a1a,#19c9b8)}
+.gsw input:checked + .gtr i{transform:translateX(18px)}
+.gsw input:focus-visible + .gtr{outline:2px solid #2c7aa8;outline-offset:2px}
 /* giriş ekranı: tema ne olursa olsun siyah */
 #gate,#login{position:fixed;inset:0;z-index:60;overflow-y:auto;background:#000;color:#f3f3f5;
   --card:#0c0c0e;--bg2:#15151a;--sheet:#0c0c0e;
@@ -133,7 +159,7 @@ main{max-width:1240px;margin:10px auto 24px;padding:16px;background:var(--stage)
 .stat .k{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.6px;font-weight:650}
 .stat .v{font:750 26px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:-.5px;margin-top:6px;font-variant-numeric:tabular-nums}
 .stat .s{color:var(--mut);font-size:11px;margin-top:2px}
-main>#view>.grid.stats>.stat:first-child{background:linear-gradient(135deg,var(--feat1),var(--feat2));border-color:transparent;color:#fff}
+main>#view>.grid.stats>.stat:first-child{background:linear-gradient(135deg,rgba(255,122,26,.42),rgba(255,64,140,.30));border-color:transparent;color:#fff}
 main>#view>.grid.stats>.stat:first-child .k,main>#view>.grid.stats>.stat:first-child .s{color:rgba(255,255,255,.82)}
 .two{grid-template-columns:1fr}
 @media(min-width:900px){.two{grid-template-columns:1fr 1fr}}
@@ -237,7 +263,7 @@ main>.meta,#view>.meta{opacity:.8}
 .tc .k{font-weight:700;font-size:13px;margin-top:4px}
 .tc .s{color:var(--mut);font-size:11px;max-width:62%}
 .tc .spark{position:absolute;right:12px;bottom:12px;width:76px;height:30px}
-.tc.feat{background:linear-gradient(135deg,var(--feat1),var(--feat2));border-color:transparent;color:#fff}
+.tc.feat{background:linear-gradient(135deg,rgba(255,122,26,.42),rgba(255,64,140,.30));border-color:transparent;color:#fff}
 .tc.feat .s{color:rgba(255,255,255,.8)}.tc.feat .ic{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.25)}
 .tc.feat .bdg{background:rgba(255,255,255,.92)}
 .mix{grid-template-columns:1fr}
@@ -278,7 +304,7 @@ main>.meta,#view>.meta{opacity:.8}
 <div id="gate" class="hidden">
   <div class="lbox">
     <img class="lg" src="icon-192.png" alt="Raf Karnesi logosu"><h1>Raf <span style="color:var(--acc)">Karnesi</span></h1>
-    <p>Erişim kodu</p><div style="position:fixed;bottom:8px;right:10px;font-size:11px;color:var(--mut)">sürüm 24</div>
+    <p>Erişim kodu</p><div style="position:fixed;bottom:8px;right:10px;font-size:11px;color:var(--mut)">sürüm 25</div>
     <input id="gc" type="password" placeholder="Kodu yaz" autocomplete="off" style="width:100%;margin-bottom:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg2,#0f141b);color:var(--fg);font:inherit">
     <button class="btn" id="gb" style="width:100%">Devam</button>
     <div class="err" id="gerr"></div>
@@ -288,7 +314,7 @@ main>.meta,#view>.meta{opacity:.8}
 <div id="login" class="hidden">
   <div class="lbox">
     <h1>Raf <span style="color:var(--acc)">Karnesi</span></h1>
-    <p>Yönetim paneli</p><div style="position:fixed;bottom:8px;right:10px;font-size:11px;color:var(--mut)">sürüm 24</div>
+    <p>Yönetim paneli</p><div style="position:fixed;bottom:8px;right:10px;font-size:11px;color:var(--mut)">sürüm 25</div>
     <button class="btn" id="btnLogin" style="width:100%">Google ile giriş yap</button>
     <div style="margin:16px 0 10px;color:var(--mut);font-size:12px">veya e-posta ile</div>
     <input id="em" type="email" placeholder="E-posta" autocomplete="username" style="width:100%;margin-bottom:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--fg);font:inherit">
@@ -322,13 +348,13 @@ main>.meta,#view>.meta{opacity:.8}
       <button class="tab" data-t="feedback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Geri bildirim<span class="bd hidden" id="bdFb"></span></button>
       <button class="tab" data-t="crash"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>Çökmeler<span class="bd hidden" id="bdCrash"></span></button>
     </nav>
-    <div class="sidefoot">Giriş yapan<b id="who2"></b><span>sürüm 24</span></div>
+    <div class="sidefoot">Giriş yapan<b id="who2"></b><span>sürüm 25</span></div>
   </aside>
   <div class="mainwrap">
     <header class="top">
       <div class="hello"><h1 id="hello">Merhaba</h1><div class="sub" id="today"></div></div>
       <div class="sp"></div>
-      <div class="seg" role="group" aria-label="Tema"><button data-th="buz"><i></i><span>Buz</span></button><button data-th="bordo"><i></i><span>Bordo</span></button></div>
+      <div class="seg" role="group" aria-label="Tema"><button data-th="buz"><i></i><span>Buz</span></button><button data-th="bordo"><i></i><span>Bordo</span></button></div><label class="gsw" title="Cam (liquid glass) yüzeyler"><input type="checkbox" id="glassSw"><span class="gtr"><i></i></span><span>Glass</span></label>
       <span class="who hidden" id="who"></span>
       <button class="ib" id="btnRefresh" title="Yenile" aria-label="Yenile"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
       <button class="ib" id="btnOut" title="Çıkış" aria-label="Çıkış"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg></button>
@@ -346,13 +372,83 @@ main>.meta,#view>.meta{opacity:.8}
 <script>
 (function(){
   var root=document.documentElement, meta=document.querySelector('meta[name="theme-color"]');
-  function apply(t){root.setAttribute('data-theme',t);if(meta)meta.content=t==='bordo'?'#7d4c52':'#0f3a52';
+  function apply(t){root.setAttribute('data-theme',t);if(meta)meta.content=t==='bordo'?'#7d4c52':'#0f3a52';window.dispatchEvent(new Event('temadegisti'));
     document.querySelectorAll('.seg button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-th')===t);b.setAttribute('aria-pressed',b.getAttribute('data-th')===t)});
     try{localStorage.setItem('tp_theme',t)}catch(e){}}
   document.querySelectorAll('.seg button').forEach(function(b){b.addEventListener('click',function(){apply(b.getAttribute('data-th'))})});
   apply(root.getAttribute('data-theme')||'buz');
   var d=document.getElementById('today');
   if(d)d.textContent=new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+})();
+</script>
+<script>
+/* Cam teması kırılma motoru: her cam yüzey için kenarları büken bir SVG filtresi üretir.
+   Haritayı (displacement map) yüzeyin boyu ve köşe yarıçapına göre bir kez çizer, aynı boydakiler paylaşır. */
+(function(){
+  var root=document.documentElement, ua=navigator.userAgent;
+  var OK=/Chrome\/|Chromium\/|Edg\//.test(ua)&&!/Firefox\//.test(ua);   // SVG backdrop filtresi sadece Chromium'da
+  var SEL='.side,.panel,.card,.tc,.seg,.top .ib', MAX=70, K=0.5;
+  var svg=null, defs=null, cache={}, seq=0, ro=null, tmr=0, on=false;
+  function ensure(){ if(svg)return; svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('width','0');svg.setAttribute('height','0');svg.setAttribute('aria-hidden','true');
+    svg.style.cssText='position:absolute;width:0;height:0;overflow:hidden';
+    defs=document.createElementNS(svg.namespaceURI,'defs'); svg.appendChild(defs); document.body.appendChild(svg); }
+  function map(w,h,r,bz){                      // kenar kırılma haritası (R=x, G=y kayması)
+    var cw=Math.max(2,Math.ceil(w*K)), ch=Math.max(2,Math.ceil(h*K)), c=document.createElement('canvas'); c.width=cw;c.height=ch;
+    var g=c.getContext('2d'), im=g.createImageData(cw,ch), d=im.data, hx=w/2, hy=h/2, rr=Math.min(r,hx,hy);
+    for(var y=0;y<ch;y++)for(var x=0;x<cw;x++){
+      var px=(x+.5)/K-hx, py=(y+.5)/K-hy, ax=Math.abs(px), ay=Math.abs(py);
+      var qx=ax-(hx-rr), qy=ay-(hy-rr), ox=Math.max(qx,0), oy=Math.max(qy,0);
+      var sd=Math.sqrt(ox*ox+oy*oy)+Math.min(Math.max(qx,qy),0)-rr, t=-sd, i=(y*cw+x)*4, nx=0, ny=0, m=0;
+      if(t<bz&&t>-2){ m=Math.pow(1-Math.max(t,0)/bz,2.2);
+        if(qx>0&&qy>0){var L=Math.sqrt(qx*qx+qy*qy)||1;nx=qx/L;ny=qy/L}else if(qx>qy){nx=1}else{ny=1}
+        nx*=px<0?-1:1; ny*=py<0?-1:1; }
+      d[i]=128-nx*m*127; d[i+1]=128-ny*m*127; d[i+2]=128; d[i+3]=255;   // içeri doğru örnekle: mercek bükülmesi
+    }
+    g.putImageData(im,0,0); return c.toDataURL();
+  }
+  function filterFor(w,h,r){
+    w=Math.round(w/4)*4; h=Math.round(h/4)*4; r=Math.round(r);
+    var key=w+'x'+h+'r'+r; if(cache[key])return cache[key];
+    var bz=Math.max(10,Math.min(26,Math.min(w,h)*.22)), id='lg'+(++seq), ns=svg.namespaceURI;
+    var f=document.createElementNS(ns,'filter');
+    f.setAttribute('id',id);f.setAttribute('filterUnits','userSpaceOnUse');f.setAttribute('x','0');f.setAttribute('y','0');
+    f.setAttribute('width',w);f.setAttribute('height',h);f.setAttribute('color-interpolation-filters','sRGB');
+    var fi=document.createElementNS(ns,'feImage');
+    fi.setAttribute('href',map(w,h,r,bz));fi.setAttribute('x','0');fi.setAttribute('y','0');
+    fi.setAttribute('width',w);fi.setAttribute('height',h);fi.setAttribute('preserveAspectRatio','none');fi.setAttribute('result','m');
+    var dm=document.createElementNS(ns,'feDisplacementMap');
+    dm.setAttribute('in','SourceGraphic');dm.setAttribute('in2','m');dm.setAttribute('scale',String(Math.round(bz*1.5)));
+    dm.setAttribute('xChannelSelector','R');dm.setAttribute('yChannelSelector','G');
+    f.appendChild(fi);f.appendChild(dm);defs.appendChild(f);
+    return (cache[key]='url(#'+id+') blur(1.5px) saturate(1.8) brightness(1.06)');
+  }
+  function clear(){ document.querySelectorAll('[data-lg]').forEach(function(e){e.style.backdropFilter='';e.style.webkitBackdropFilter='';e.removeAttribute('data-lg');if(ro)ro.unobserve(e)}); }
+  function scan(){
+    if(!on)return; ensure(); var n=0;
+    document.querySelectorAll(SEL).forEach(function(e){
+      var b=e.getBoundingClientRect(); if(b.width<24||b.height<20){return}
+      if(n>=MAX){return} n++;
+      var r=parseFloat(getComputedStyle(e).borderTopLeftRadius)||0, v=filterFor(b.width,b.height,r);
+      if(e.getAttribute('data-lg')!==v){e.style.backdropFilter=v;e.style.webkitBackdropFilter=v;e.setAttribute('data-lg',v);if(ro)ro.observe(e)}
+    });
+  }
+  function later(){clearTimeout(tmr);tmr=setTimeout(scan,140)}
+  function sync(){
+    on=OK&&root.dataset.glass==='on';
+    if(on){ if(!ro&&window.ResizeObserver)ro=new ResizeObserver(later); later(); } else clear();
+  }
+  new MutationObserver(function(){if(on)later()}).observe(document.documentElement,{childList:true,subtree:true});
+  window.addEventListener('temadegisti',sync); window.addEventListener('resize',function(){if(on)later()});
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sync);else sync();
+})();
+</script>
+<script>
+(function(){var root=document.documentElement,g=document.getElementById('glassSw');if(!g)return;
+  var on=false;try{on=localStorage.getItem('tp_glass')==='1'}catch(e){}
+  g.checked=on;root.dataset.glass=on?'on':'';
+  g.addEventListener('change',function(){on=g.checked;try{localStorage.setItem('tp_glass',on?'1':'0')}catch(e){}
+    root.dataset.glass=on?'on':'';window.dispatchEvent(new Event('temadegisti'))});
 })();
 </script>
 <script type="module">
@@ -593,7 +689,7 @@ function openWidgetEditor(pg) {
     store.set('tp_w_off', o.size ? JSON.stringify([...o]) : ''); render();
   }));
 }
-const AV_COL = ['var(--teal)', 'var(--pink)', 'var(--acc)', 'var(--blue)', 'var(--feat2)', 'var(--grn)', 'var(--yel)', 'var(--red)'];
+const AV_COL = ['var(--teal)', 'var(--pink)', 'var(--acc)', 'var(--blue)', 'rgba(255,64,140,.30)', 'var(--grn)', 'var(--yel)', 'var(--red)'];
 const initials = t => { const w = String(t || '?').trim().split(/\s+/).filter(Boolean); return ((w[0] || '?')[0] + (w[1] ? w[1][0] : (w[0] || '').slice(1, 2))).toLocaleUpperCase('tr-TR'); };
 function rankList(items) {
   if (!items.length) return '<div class="empty">Veri yok</div>';
