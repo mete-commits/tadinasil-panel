@@ -11,7 +11,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-/* ── Raf Karnesi panel · sürüm 26 · iki tema: Buz (mavi cam) ve Bordo (sıcak cam) ── */
+/* ── Raf Karnesi panel · sürüm 27 · iki tema: Buz (mavi cam) ve Bordo (sıcak cam) ── */
 :root,[data-theme="buz"]{
   --bgA:#0d3346;--bgB:#1a5b78;--bgC:#0f3a52;--glowA:#4fb0d0;--glowB:#2c7aa8;
   --side:rgba(9,38,55,.46);--sideFg:#f2f9fc;--sideMut:#a9c9d8;--sideOn:rgba(255,255,255,.92);--sideOnFg:#0d2230;--sideHover:rgba(255,255,255,.12);
@@ -855,7 +855,10 @@ function viewAccounts() {
 
 const verdictCls = {ihlal: 'bad', uygun: 'ok', belirsiz: ''};
 const actLabel = {yorumu_kaldir: 'Yorumu kaldır', yoksay: 'Şikâyeti yoksay', uyar_ve_kaldir: 'Yorumu kaldır + uyarı notu', banla: 'Kullanıcıyı askıya al', insan_incelesin: 'Elle incele'};
-const repKey = r => r.reviewId || (r.productId != null && r.productId !== '' ? 'p' + r.productId : r.id);
+// Cevap ve kullanıcı şikâyetleri: uygulama nedeni bu sözlerle başlatır
+const isReplyRep = r => !r.reviewId && String(r.reason).startsWith('Cevap: ');
+const isUserRep = r => !r.reviewId && String(r.reason).startsWith('Kullanıcı: ');
+const repKey = r => isReplyRep(r) ? 'c' + r.reviewerUid + '|' + r.productId + '|' + r.excerpt : isUserRep(r) ? 'u' + r.reviewerUid : r.reviewId || (r.productId != null && r.productId !== '' ? 'p' + r.productId : r.id);
 function groupReports() {
   const m = new Map();
   S.reports.forEach(r => { const k = repKey(r); (m.get(k) || m.set(k, []).get(k)).push(r); });
@@ -872,7 +875,20 @@ function viewReports() {
       <div class="acts">${p ? `<button class="btn red sm" data-act="phpdel" data-pid="${esc(r.productId)}">Ürün fotoğraflarını sil</button><button class="btn red sm" data-act="delprod" data-pid="${esc(r.productId)}">Ürünü sil</button>` : ''}
         <button class="btn ghost sm" data-act="dismiss" data-id="${esc(r.id)}">Yoksay (${g.length})</button></div></div>`;
   };
+  // Cevap ya da kullanıcı şikâyeti
+  const ucard = g => {
+    const r = g[0], rep = isReplyRep(r), ban = bannedSet.has(r.reviewerUid);
+    const real = r.reviewerUid && r.reviewerUid !== 'deleted' && !r.reviewerUid.startsWith('sample');
+    return `<div class="rep"><div class="t"><span class="mono">${fmtDT(r.time)}</span><span class="pill r">⚑ ${g.length} şikâyet</span><span class="pill b">${rep ? 'Cevap' : 'Kullanıcı'}</span></div>
+      <div style="margin-top:6px">${rep ? 'Cevabı yazan' : 'Şikâyet edilen'} <b>${esc(r.reviewer)}</b>${ban ? ' <span class="pill r">askıda</span>' : ''} <span style="color:var(--mut);font-size:12px">· ${esc(r.productName)}</span></div>
+      ${rep ? `<blockquote>${esc(r.excerpt)}</blockquote>` : ''}
+      ${g.map(x => `<div class="rv" style="padding:6px 0"><b style="color:var(--fg)">${esc(x.reporter || 'bilinmiyor')}</b> <span class="mono" style="color:var(--mut)">${fmtDT(x.time)}</span><br>${esc(x.reason)}</div>`).join('')}
+      <div class="acts">${rep ? `<button class="btn red sm" data-act="replydel" data-id="${esc(r.id)}">Cevabı sil</button>` : ''}
+        ${real ? (ban ? `<button class="btn ghost sm" data-act="unban" data-uid="${esc(r.reviewerUid)}">Banı kaldır</button>` : `<button class="btn red sm" data-act="ban" data-uid="${esc(r.reviewerUid)}" data-name="${esc(r.reviewer)}">Kullanıcıyı askıya al</button>`) : ''}
+        <button class="btn ghost sm" data-act="dismiss" data-id="${esc(r.id)}">Yoksay (${g.length})</button></div></div>`;
+  };
   const card = g => {
+    if (isReplyRep(g[0]) || isUserRep(g[0])) return ucard(g);
     if (!g[0].reviewId) return pcard(g);
     const r = g[0], rv = S.reviews.find(x => x.id === r.reviewId);
     const n = g.length, auto = n >= HIDE_AT;
@@ -1200,6 +1216,12 @@ document.addEventListener('click', async e => {
   if (act === 'riskx') { const a = riskDis(); a.push(d.uid); store.set('tp_risk_dis', JSON.stringify(a)); render(); return; }
   if (act === 'seeblocks') { tab = 'blocks'; document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.dataset.t === 'blocks')); render(); window.scrollTo(0, 0); return; }
   if (act === 'dismiss') { const rep = S.reports.find(x => x.id === d.id); const ids = S.reports.filter(x => rep && repKey(x) === repKey(rep)).map(x => x.id); run(async () => { for (const i of ids) await A.dismiss(i); }, 'Şikâyetler kapatıldı'); return; }
+  if (act === 'replydel') {
+    const rep = S.reports.find(x => x.id === d.id); if (!rep) return;
+    const r = await ask({title: 'Cevap silinsin mi?', body: `“${String(rep.excerpt).slice(0, 80)}”\nCevap kalıcı olarak silinir.`, ok: 'Cevabı sil', danger: true});
+    if (r.ok) run(async () => { await A.delReply(rep.productId, rep.reviewerUid, rep.excerpt); for (const x of S.reports.filter(x => repKey(x) === repKey(rep))) await A.dismiss(x.id); }, 'Cevap silindi');
+    return;
+  }
   if (act === 'repdel') {
     const rep = S.reports.find(x => x.id === d.id), rv = rep && S.reviews.find(x => x.id === rep.reviewId); if (!rep || !rv) return;
     const r = await ask({title: 'Yorum silinsin mi?', body: 'İsteğe bağlı not yazarsan yorum sahibine bildirim gider.', input: 'Not (isteğe bağlı)', ok: 'Yorumu sil', danger: true});
@@ -1405,6 +1427,17 @@ const A = {
     const ph = await FS.getDocs(FS.collection(rr, 'photos'));
     await delAll([...ph.docs.map(d => d.ref), rr]);
     if (note && note.trim()) await notify(ownerUid, 3, Number(pid) || 0, pname, 'yorumunu kaldırdı. Yöneticinin notu: ' + note.trim());
+  },
+  // Cevabı yorumun içinden çıkarır; yorumun en güncel hali okunur ki araya giren cevap kaybolmasın
+  async delReply(pid, uid, text) {
+    if (DEMO) return;
+    const {db, FS} = fb, same = x => x && x.uid === uid && x.text === text;
+    const q = await FS.getDocs(FS.collection(db, 'products', String(pid), 'reviews'));
+    const hit = q.docs.find(x => (x.data().replies || []).some(same)); if (!hit) return;
+    await FS.runTransaction(db, async tx => {
+      const l = [...((await tx.get(hit.ref)).data()?.replies || [])], i = l.findIndex(same);
+      if (i < 0) return; l.splice(i, 1); tx.update(hit.ref, {replies: l});
+    });
   },
   async riskSet(k, pid, id, st) {
     if (DEMO) { const o = k === 'r' ? demoRaw.reviews.find(x => x.id === id) : demoRaw.products.find(x => String(x.id) === String(id)); if (o) o.qstate = st; return recompute(); }
