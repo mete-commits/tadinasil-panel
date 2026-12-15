@@ -11,7 +11,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-/* ── Raf Karnesi panel · sürüm 25 · iki tema: Buz (mavi cam) ve Bordo (sıcak cam) ── */
+/* ── Raf Karnesi panel · sürüm 26 · iki tema: Buz (mavi cam) ve Bordo (sıcak cam) ── */
 :root,[data-theme="buz"]{
   --bgA:#0d3346;--bgB:#1a5b78;--bgC:#0f3a52;--glowA:#4fb0d0;--glowB:#2c7aa8;
   --side:rgba(9,38,55,.46);--sideFg:#f2f9fc;--sideMut:#a9c9d8;--sideOn:rgba(255,255,255,.92);--sideOnFg:#0d2230;--sideHover:rgba(255,255,255,.12);
@@ -480,6 +480,8 @@ import cfg from './firebase-config.js';
 /* ─────────────  yardımcılar  ───────────── */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Fotoğraf verisi kullanıcıdan gelir: base64 dışındaki her karakter atılır ki içine kod gizlenemesin
+const b64 = s => typeof s === 'string' ? s.replace(/[^A-Za-z0-9+/=]/g, '') : '';
 const nf = n => (Number(n) || 0).toLocaleString('tr-TR');
 const f1 = n => (Number(n) || 0).toLocaleString('tr-TR', {minimumFractionDigits: 1, maximumFractionDigits: 1});
 const TR = 3 * 3600 * 1000;                          // Türkiye saati (UTC+3)
@@ -920,7 +922,7 @@ function viewRisk() {
     hi = l.filter(x => x.state === 'high' && !x.aiRej && !x.aiUnsure), mid = l.filter(x => x.state === 'mid' && !x.aiUnsure);
   // Fotoğraf kontrolü karar veremedi: ürün yayında, bir göz at
   const unsCard = x => `<div class="card" style="margin-bottom:10px;display:flex;gap:12px;align-items:flex-start">
-    ${x.thumb ? `<img src="data:image/png;base64,${x.thumb}" style="width:72px;height:72px;object-fit:cover;border-radius:12px;flex:none">` : ''}
+    ${x.thumb ? `<img src="data:image/png;base64,${b64(x.thumb)}" style="width:72px;height:72px;object-fit:cover;border-radius:12px;flex:none">` : ''}
     <div style="flex:1;min-width:0"><div class="meta"><span class="pill b">Gıda mı, kontrol et</span>${x.state === 'high' ? ' <span class="pill r">gizli</span>' : ''} <b>${esc(x.user || x.uid.slice(0, 8) || '—')}</b></div>
     <div class="txt" style="margin:6px 0">${esc(x.text || '—')}</div>
     <div class="acts"><button class="btn sm" data-act="aiok" data-pid="${esc(x.pid)}">Sorun yok</button>
@@ -928,7 +930,7 @@ function viewRisk() {
       <button class="btn ghost sm" data-act="rkdel" data-k="p" data-pid="${esc(x.pid)}" data-id="${esc(x.id)}" data-uid="${esc(x.uid)}" data-pname="${esc(x.pname)}">Sil</button></div></div></div>`;
   // Fotoğraf kontrolünde "gıda değil" ya da "uygunsuz" çıkan ürünler: otomatik gizlendi
   const rejCard = x => `<div class="card" style="margin-bottom:10px;display:flex;gap:12px;align-items:flex-start">
-    ${x.thumb ? `<img src="data:image/png;base64,${x.thumb}" style="width:72px;height:72px;object-fit:cover;border-radius:12px;flex:none">` : ''}
+    ${x.thumb ? `<img src="data:image/png;base64,${b64(x.thumb)}" style="width:72px;height:72px;object-fit:cover;border-radius:12px;flex:none">` : ''}
     <div style="flex:1;min-width:0"><div class="meta"><span class="pill r">${x.ai === 'nsfw' ? 'Uygunsuz fotoğraf' : 'Gıda ürünü değil'}</span> <b>${esc(x.user || x.uid.slice(0, 8) || '—')}</b></div>
     <div class="txt" style="margin:6px 0">${esc(x.text || '—')}</div>
     <div class="acts"><button class="btn sm" data-act="rkok" data-k="p" data-pid="${esc(x.pid)}" data-id="${esc(x.id)}">Hatalı, yayına al</button>
@@ -963,7 +965,7 @@ function viewPhotos() {
   const card = x => `<div class="rep"><div class="t"><span class="mono">${fmtDT(x.time)}</span>${x.time > seen ? '<span class="pill b">yeni</span>' : ''}${x.chk ? '<span class="pill g">otomatik kontrol ✓</span>' : '<span class="pill r">otomatik kontrol yok</span>'}<span class="pill">${x.k === 'p' ? 'Ürün' : 'Yorum · 📷 ' + x.n}</span></div>
     <div style="margin-top:6px"><b>${esc(x.title)}</b> <span style="color:var(--mut);font-size:12px">· ${esc(x.who || 'bilinmiyor')}</span></div>
     ${x.text ? `<div style="color:var(--mut);font-size:12px;margin-top:4px">${esc(x.text.slice(0, 140))}</div>` : ''}
-    <div class="phs" id="ph-${x.k}${esc(x.id)}">${x.thumb ? `<img src="data:image/png;base64,${x.thumb}" alt="">` : ''}<button class="btn ghost sm" data-act="phload" data-k="${x.k}" data-pid="${esc(x.pid)}" data-id="${esc(x.id)}">Fotoğrafları göster</button></div>
+    <div class="phs" id="ph-${x.k}${esc(x.id)}">${x.thumb ? `<img src="data:image/png;base64,${b64(x.thumb)}" alt="">` : ''}<button class="btn ghost sm" data-act="phload" data-k="${x.k}" data-pid="${esc(x.pid)}" data-id="${esc(x.id)}">Fotoğrafları göster</button></div>
     <div class="acts">${x.k === 'p' ? `<button class="btn red sm" data-act="phpdel" data-pid="${esc(x.pid)}">Ürün fotoğraflarını sil</button><button class="btn red sm" data-act="delprod" data-pid="${esc(x.pid)}">Ürünü sil</button>`
       : `<button class="btn red sm" data-act="phrdel" data-pid="${esc(x.pid)}" data-id="${esc(x.id)}">Yorumun fotoğraflarını sil</button><button class="btn red sm" data-act="delrev" data-pid="${esc(x.pid)}" data-rid="${esc(x.id)}">Yorumu sil</button>`}</div></div>`;
   return `<div class="meta">${nf(every.filter(x => x.time > seen).length)} yeni · ${nf(unchk.length)} otomatik kontrol edilmemiş · Fotoğraflar eklenirken otomatik kontrol edilir; internet ya da sunucu sorunu yüzünden kontrol edilemeyenler ve eski sürümden gelenler burada, onlara göz at</div>
@@ -1137,7 +1139,7 @@ document.addEventListener('click', async e => {
     try {
       const list = await A.loadPhotos(d.k, d.pid, d.id);
       b.remove();
-      box.insertAdjacentHTML('beforeend', list.length ? list.map(x => `<img src="data:image/jpeg;base64,${x}" alt="">`).join('') : '<span style="color:var(--mut);font-size:12px">Büyük fotoğraf yok</span>');
+      box.insertAdjacentHTML('beforeend', list.length ? list.map(x => `<img src="data:image/jpeg;base64,${b64(x)}" alt="">`).join('') : '<span style="color:var(--mut);font-size:12px">Büyük fotoğraf yok</span>');
     } catch (x) { b.textContent = 'Yüklenemedi'; }
     return;
   }
@@ -1219,7 +1221,7 @@ document.addEventListener('click', async e => {
   }
 });
 
-document.addEventListener('click', e => { const im = e.target.closest('.phs img'); if (im) openSheet(`<button class="ib" data-x>← Kapat</button><img src="${im.src}" style="width:100%;border-radius:12px;margin-top:10px">`); });
+document.addEventListener('click', e => { const im = e.target.closest('.phs img'); if (im) openSheet(`<button class="ib" data-x>← Kapat</button><img src="${esc(im.src)}" style="width:100%;border-radius:12px;margin-top:10px">`); });
 
 /* ─────────────  çekmece  ───────────── */
 function openSheet(html) { $('#sheet').innerHTML = html; $('#drawer').classList.remove('hidden'); $('#sheet').scrollTop = 0; }
