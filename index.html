@@ -11,7 +11,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-/* ── Raf Karnesi panel · sürüm 27 · iki tema: Buz (mavi cam) ve Bordo (sıcak cam) ── */
+/* ── Raf Karnesi panel · sürüm 28 · iki tema: Buz (mavi cam) ve Bordo (sıcak cam) ── */
 :root,[data-theme="buz"]{
   --bgA:#0d3346;--bgB:#1a5b78;--bgC:#0f3a52;--glowA:#4fb0d0;--glowB:#2c7aa8;
   --side:rgba(9,38,55,.46);--sideFg:#f2f9fc;--sideMut:#a9c9d8;--sideOn:rgba(255,255,255,.92);--sideOnFg:#0d2230;--sideHover:rgba(255,255,255,.12);
@@ -142,7 +142,18 @@ html[data-glass="on"] .panel,html[data-glass="on"] .card,html[data-glass="on"] .
 .seg button[data-th="bordo"] i{background:linear-gradient(135deg,#d77a8f,#6e1530)}
 .seg button.on{background:#fff;color:#111}
 main{max-width:1240px;margin:10px auto 24px;padding:16px;background:var(--stage);border:1px solid var(--stageLine);border-radius:28px}
-@media(max-width:640px){main{margin:8px;padding:10px;border-radius:20px}.top{padding:12px 12px 2px}.hello h1{font-size:19px}.seg button span{display:none}}
+@media(max-width:640px){main{margin:8px;padding:10px;border-radius:20px}.top{padding:12px 12px 2px;flex-wrap:wrap}.hello{flex:1 1 100%}.hello h1{font-size:19px}.seg button span{display:none}}
+.menub{display:none}
+@media(max-width:979px){
+  .brand{padding:8px 14px}
+  .menub{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:var(--sideOn);color:var(--sideOnFg);font-weight:650}
+  .menub svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+  .menub .bd{margin-left:0}
+  .side .tabs{display:none}
+  .side.open .tabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));max-height:calc(100vh - 80px);overflow-y:auto}
+  .side.open .tab{min-height:48px;white-space:normal;text-align:left;line-height:1.2;border-radius:var(--r-m)}
+  .side.open,html[data-glass="on"] .side.open{background:var(--bgC)}
+}
 @media(min-width:980px){
   #app:not(.hidden){display:grid;grid-template-columns:250px minmax(0,1fr)}
   .side{height:100vh;margin:14px 0 14px 14px;height:calc(100vh - 28px);top:14px;border:1px solid rgba(255,255,255,.2);border-radius:24px;display:flex;flex-direction:column;overflow:hidden}
@@ -207,7 +218,29 @@ td.num,th.num{text-align:right;font-family:var(--mono)}
 .pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:1px 9px;font-size:11px;color:var(--mut);background:var(--bg2)}
 .pill.g{color:#1f7a45;border-color:rgba(46,158,91,.35);background:rgba(46,158,91,.10)}.pill.b{color:#245f92;border-color:rgba(47,134,201,.35);background:rgba(47,134,201,.10)}.pill.p{color:#a3265f;border-color:rgba(209,79,134,.35);background:rgba(209,79,134,.10)}.pill.r{color:#a12d2d;border-color:rgba(214,69,69,.35);background:rgba(214,69,69,.10)}
 .star{color:var(--yel)}
-.txt{max-width:420px;color:var(--fg);opacity:.88;word-break:break-word}
+.txt{max-width:420px;color:var(--fg);opacity:.88;overflow-wrap:anywhere}
+td.txt{min-width:220px}
+/* telefon: tablo satırları kart olur (td'deki data-l, değerin soluna yazılan etikettir) */
+@media(max-width:640px){
+  table{min-width:0}
+  .rt{overflow:visible;border:0;background:none;border-radius:0}
+  .rt table,.rt tbody,.rt td{display:block}
+  .rt tr{display:block;background:var(--card);border:1px solid var(--stageLine);border-radius:var(--r-l);padding:12px 14px;margin-bottom:10px}
+  .rt tr:first-child{display:none}
+  .rt td{padding:3px 0;border:0;text-align:left;min-width:0;max-width:none;overflow-wrap:anywhere}
+  .rt tr.cl:hover td{background:none}
+  .rt td[data-l]{display:flex;justify-content:space-between;gap:14px;text-align:right}
+  .rt td[data-l]::before{content:attr(data-l);color:var(--mut);font:12px/1.75 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;flex:none}
+  .rt .btn{min-height:48px;min-width:48px}
+  .rvt tr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;grid-template-areas:"prod star" "prod price" "text text" "user del" "date del"}
+  .rvt .c-prod{grid-area:prod;font-weight:700;font-size:15px}.rvt .c-prod span{font-weight:400}
+  .rvt .c-star{grid-area:star;text-align:right}.rvt .c-price{grid-area:price;text-align:right}
+  .rvt .txt{grid-area:text;font-size:15px;padding:8px 0;opacity:1}
+  .rvt .c-user{grid-area:user}.rvt .c-user br{display:none}
+  .rvt .c-date{grid-area:date;font-size:12px;color:var(--mut)}
+  .rvt .c-del{grid-area:del;align-self:end}
+  .rvt .empty{grid-column:1/-1}
+}
 .more{display:block;width:100%;margin-top:12px;background:var(--card);border:1px solid var(--stageLine);border-radius:999px;padding:10px;font-weight:650}
 
 /* çekmece */
@@ -317,7 +350,7 @@ main>.meta,#view>.meta{opacity:.8}
 <div id="gate" class="hidden">
   <div class="lbox">
     <img class="lg" src="icon-192.png" alt="Raf Karnesi logosu"><h1>Raf <span style="color:var(--acc)">Karnesi</span></h1>
-    <p>Erişim kodu</p><div style="position:fixed;bottom:8px;right:10px;font-size:11px;color:var(--mut)">sürüm 27</div>
+    <p>Erişim kodu</p><div style="position:fixed;bottom:8px;right:10px;font-size:11px;color:var(--mut)">sürüm 28</div>
     <input id="gc" type="password" placeholder="Kodu yaz" autocomplete="off" style="width:100%;margin-bottom:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg2,#0f141b);color:var(--fg);font:inherit">
     <button class="btn" id="gb" style="width:100%">Devam</button>
     <div class="err" id="gerr"></div>
@@ -327,7 +360,7 @@ main>.meta,#view>.meta{opacity:.8}
 <div id="login" class="hidden">
   <div class="lbox">
     <h1>Raf <span style="color:var(--acc)">Karnesi</span></h1>
-    <p>Yönetim paneli</p><div style="position:fixed;bottom:8px;right:10px;font-size:11px;color:var(--mut)">sürüm 27</div>
+    <p>Yönetim paneli</p><div style="position:fixed;bottom:8px;right:10px;font-size:11px;color:var(--mut)">sürüm 28</div>
     <button class="btn" id="btnLogin" style="width:100%">Google ile giriş yap</button>
     <div style="margin:16px 0 10px;color:var(--mut);font-size:12px">veya e-posta ile</div>
     <input id="em" type="email" placeholder="E-posta" autocomplete="username" style="width:100%;margin-bottom:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--fg);font:inherit">
@@ -339,7 +372,7 @@ main>.meta,#view>.meta{opacity:.8}
 
 <div id="app" class="hidden">
   <aside class="side">
-    <div class="brand"><img class="mk" src="icon-192.png" alt="Raf Karnesi logosu" width="34" height="34"><div class="nm">Raf Karnesi<small>yönetim paneli</small></div></div>
+    <div class="brand"><img class="mk" src="icon-192.png" alt="Raf Karnesi logosu" width="34" height="34"><div class="nm">Raf Karnesi<small>yönetim paneli</small></div><div class="sp"></div><button class="menub" id="menuBtn" aria-expanded="false" aria-controls="tabs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span id="menuNm">Genel</span><span class="bd hidden" id="bdAll"></span></button></div>
     <nav class="tabs" id="tabs">
       <div class="tg">Pano</div>
       <button class="tab on" data-t="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z"/></svg>Genel</button>
@@ -361,7 +394,7 @@ main>.meta,#view>.meta{opacity:.8}
       <button class="tab" data-t="feedback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Geri bildirim<span class="bd hidden" id="bdFb"></span></button>
       <button class="tab" data-t="crash"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>Çökmeler<span class="bd hidden" id="bdCrash"></span></button>
     </nav>
-    <div class="sidefoot">Giriş yapan<b id="who2"></b><span>sürüm 27</span></div>
+    <div class="sidefoot">Giriş yapan<b id="who2"></b><span>sürüm 28</span></div>
   </aside>
   <div class="mainwrap">
     <header class="top">
@@ -806,12 +839,12 @@ function viewProducts() {
   return `<div class="tools"><input type="search" id="pq" placeholder="Ürün, marka, kategori ara…" value="${esc(pq)}">
     <select id="psort"><option value="n">Yorum sayısı</option><option value="new">En yeni</option><option value="name">Ada göre</option></select></div>
     <div class="meta">${nf(l.length)} ürün</div>
-    <div class="tw"><table><tr><th>Ürün</th><th>Kategori</th><th class="num">Yorum</th><th class="num">Fiyat</th><th>Eklenme</th><th></th></tr>
+    <div class="tw rt"><table><tr><th>Ürün</th><th>Kategori</th><th class="num">Yorum</th><th class="num">Fiyat</th><th>Eklenme</th><th></th></tr>
     ${shown.map(p => `<tr class="cl" data-p="${esc(p.id)}"><td><b>${esc(p.name)}</b><br><span style="color:var(--mut)">${esc(p.brand)}</span></td>
       <td>${p.cats.slice(0, 2).map(c => `<span class="pill">${esc(c)}</span>`).join(' ')}</td>
-      <td class="num">${nf(p.n)}</td>
-      <td class="num">${p.max ? (p.min === p.max ? nf(p.min) + '₺' : nf(p.min) + '–' + nf(p.max) + '₺') : '—'}</td>
-      <td>${fmtDate(p.createdAt)}</td><td><button class="btn red sm" data-act="delprod" data-pid="${esc(p.id)}" title="Ürünü sil">🗑</button></td></tr>`).join('') || '<tr><td colspan="7" class="empty">Sonuç yok</td></tr>'}
+      <td class="num" data-l="Yorum">${nf(p.n)}</td>
+      <td class="num" data-l="Fiyat">${p.max ? (p.min === p.max ? nf(p.min) + '₺' : nf(p.min) + '–' + nf(p.max) + '₺') : '—'}</td>
+      <td data-l="Eklenme">${fmtDate(p.createdAt)}</td><td><button class="btn red sm" data-act="delprod" data-pid="${esc(p.id)}" title="Ürünü sil" aria-label="Ürünü sil">🗑</button></td></tr>`).join('') || '<tr><td colspan="7" class="empty">Sonuç yok</td></tr>'}
     </table></div>${l.length > shown.length ? '<button class="more" id="moreP">Daha fazla göster</button>' : ''}`;
 }
 
@@ -829,11 +862,11 @@ function viewReviews() {
   return `<div class="tools"><input type="search" id="rq" placeholder="Yorum, kullanıcı, ürün ara…" value="${esc(rq)}">
     <select id="rf"><option value="all">Hepsi</option><option value="high">4★ ve üstü</option><option value="low">3★ altı</option><option value="photo">Fotoğraflı</option><option value="rep">Şikâyetli</option></select></div>
     <div class="meta">${nf(l.length)} yorum</div>
-    <div class="tw"><table><tr><th>Tarih</th><th>Kullanıcı</th><th>Ürün</th><th class="num">Puan</th><th class="num">Fiyat</th><th>Yorum</th><th></th></tr>
-    ${shown.map(r => `<tr><td class="mono" style="white-space:nowrap">${fmtDT(r.date)}</td><td>${esc(r.user)}<br><span style="color:var(--mut);font-size:11px">${esc(r.city)}</span></td>
-      <td>${esc(S.pById.get(String(r.pid))?.name || '#' + r.pid)}<br><span style="color:var(--mut);font-size:11px">${esc(r.market)}</span></td>
-      <td class="num">${stars(r.rating)}</td><td class="num">${r.price > 0 ? nf(r.price) + '₺' : '—'}</td>
-      <td class="txt">${esc(r.text)}${r.photos ? ` <span class="pill b">📷 ${r.photos}</span>` : ''}${r.reports ? ` <span class="pill r">⚑ ${r.reports}</span>` : ''}${(r.up || r.down) ? ` <span class="pill">👍${r.up} 👎${r.down}</span>` : ''}</td><td><button class="btn red sm" data-act="delrev" data-pid="${esc(r.pid)}" data-rid="${esc(r.id)}" title="Yorumu sil">🗑</button></td></tr>`).join('') || '<tr><td colspan="7" class="empty">Sonuç yok</td></tr>'}
+    <div class="tw rt rvt"><table><tr><th>Tarih</th><th>Kullanıcı</th><th>Ürün</th><th class="num">Puan</th><th class="num">Fiyat</th><th>Yorum</th><th></th></tr>
+    ${shown.map(r => `<tr><td class="mono c-date" style="white-space:nowrap">${fmtDT(r.date)}</td><td class="c-user">${esc(r.user)}<br> <span style="color:var(--mut);font-size:11px">${esc(r.city)}</span></td>
+      <td class="c-prod">${esc(S.pById.get(String(r.pid))?.name || '#' + r.pid)}<br><span style="color:var(--mut);font-size:11px">${esc(r.market)}</span></td>
+      <td class="num c-star">${stars(r.rating)}</td><td class="num c-price">${r.price > 0 ? nf(r.price) + '₺' : '—'}</td>
+      <td class="txt">${esc(r.text)}${r.photos ? ` <span class="pill b">📷 ${r.photos}</span>` : ''}${r.reports ? ` <span class="pill r">⚑ ${r.reports}</span>` : ''}${(r.up || r.down) ? ` <span class="pill">👍${r.up} 👎${r.down}</span>` : ''}</td><td class="c-del"><button class="btn red sm" data-act="delrev" data-pid="${esc(r.pid)}" data-rid="${esc(r.id)}" title="Yorumu sil" aria-label="Yorumu sil">🗑</button></td></tr>`).join('') || '<tr><td colspan="7" class="empty">Sonuç yok</td></tr>'}
     </table></div>${l.length > shown.length ? '<button class="more" id="moreR">Daha fazla göster</button>' : ''}`;
 }
 
@@ -846,10 +879,10 @@ function viewAccounts() {
   const pc = {google: 'b', 'e-posta': 'g', telefon: 'p'};
   return `<div class="tools"><input type="search" id="aq" placeholder="Kullanıcı ara…" value="${esc(aq)}"></div>
     <div class="meta">${nf(l.length)} hesap gösteriliyor (son görülmeye göre, en fazla ${nf(S.accounts.length)})</div>
-    <div class="tw"><table><tr><th>Kullanıcı</th><th>Yöntem</th><th>Kayıt</th><th>Son görülme</th><th class="num">Aktif gün</th><th class="num">Yorum</th></tr>
+    <div class="tw rt"><table><tr><th>Kullanıcı</th><th>Yöntem</th><th>Kayıt</th><th>Son görülme</th><th class="num">Aktif gün</th><th class="num">Yorum</th></tr>
     ${shown.map(a => `<tr class="cl" data-a="${esc(a.uid)}"><td><b>${esc(a.name)}</b>${bannedSet.has(a.uid) ? ' <span class="pill r">askıda</span>' : ''}</td>
-      <td><span class="pill ${pc[a.provider] || ''}">${esc(a.provider || '—')}</span></td><td>${fmtDate(a.createdAt)}</td>
-      <td title="${fmtDT(a.lastSeen)}">${ago(a.lastSeen)}</td><td class="num">${nf(a.days.length)}</td><td class="num">${nf(a.n)}</td></tr>`).join('') || '<tr><td colspan="6" class="empty">Sonuç yok</td></tr>'}
+      <td data-l="Yöntem"><span class="pill ${pc[a.provider] || ''}">${esc(a.provider || '—')}</span></td><td data-l="Kayıt">${fmtDate(a.createdAt)}</td>
+      <td data-l="Son görülme" title="${fmtDT(a.lastSeen)}">${ago(a.lastSeen)}</td><td class="num" data-l="Aktif gün">${nf(a.days.length)}</td><td class="num" data-l="Yorum">${nf(a.n)}</td></tr>`).join('') || '<tr><td colspan="6" class="empty">Sonuç yok</td></tr>'}
     </table></div>${l.length > shown.length ? '<button class="more" id="moreA">Daha fazla göster</button>' : ''}`;
 }
 
@@ -969,25 +1002,27 @@ function viewRisk() {
 /* ── Fotoğraflar: son yüklenen ürün ve yorum fotoğrafları ── */
 const phSeen = () => Number(store.get('tp_ph_seen') || 0);
 function photoItems() {
-  const prods = S.products.filter(p => p.createdBy !== 'sample').map(p => ({k: 'p', id: p.id, pid: p.id, time: p.createdAt, chk: p.phCheck, title: p.name, who: (S.accounts.find(a => a.uid === p.createdBy) || {}).name || '', thumb: p.thumb}));
-  const revs = S.reviews.filter(r => r.photos > 0 && !String(r.uid).startsWith('sample')).map(r => ({k: 'r', id: r.id, pid: r.pid, uid: r.uid, time: r.date, chk: r.phCheck, title: S.pById.get(String(r.pid))?.name || '#' + r.pid, who: r.user, text: r.text, n: r.photos}));
+  const prods = S.products.filter(p => p.hasPh && p.createdBy !== 'sample').map(p => ({k: 'p', id: p.id, pid: p.id, time: p.createdAt, chk: p.phCheck, vu: p.phSeen, title: p.name, who: (S.accounts.find(a => a.uid === p.createdBy) || {}).name || '', thumb: p.thumb}));
+  const revs = S.reviews.filter(r => r.photos > 0 && !String(r.uid).startsWith('sample')).map(r => ({k: 'r', id: r.id, pid: r.pid, uid: r.uid, time: r.date, chk: r.phCheck, vu: r.phSeen, title: S.pById.get(String(r.pid))?.name || '#' + r.pid, who: r.user, text: r.text, n: r.photos}));
   return [...prods, ...revs].filter(x => x.time).sort((a, b) => b.time - a.time);
 }
+// Kontrol bekleyen: ne otomatik kontrolden geçmiş ne de yönetici "görüldü" demiş
+const phWaiting = x => !x.chk && !x.vu;
 let phFilter = 'all';
 function viewPhotos() {
   const every = photoItems(), seen = phSeen();
-  const unchk = every.filter(x => !x.chk);
+  const unchk = every.filter(phWaiting);
   const all = phFilter === 'unchecked' ? unchk : every, l = all.slice(0, lim.photos || 30);
-  const card = x => `<div class="rep"><div class="t"><span class="mono">${fmtDT(x.time)}</span>${x.time > seen ? '<span class="pill b">yeni</span>' : ''}${x.chk ? '<span class="pill g">otomatik kontrol ✓</span>' : '<span class="pill r">otomatik kontrol yok</span>'}<span class="pill">${x.k === 'p' ? 'Ürün' : 'Yorum · 📷 ' + x.n}</span></div>
+  const card = x => `<div class="rep"><div class="t"><span class="mono">${fmtDT(x.time)}</span>${x.time > seen ? '<span class="pill b">yeni</span>' : ''}${x.chk ? '<span class="pill g">otomatik kontrol ✓</span>' : x.vu ? '<span class="pill g">görüldü ✓</span>' : '<span class="pill r">otomatik kontrol yok</span>'}<span class="pill">${x.k === 'p' ? 'Ürün' : 'Yorum · 📷 ' + x.n}</span></div>
     <div style="margin-top:6px"><b>${esc(x.title)}</b> <span style="color:var(--mut);font-size:12px">· ${esc(x.who || 'bilinmiyor')}</span></div>
     ${x.text ? `<div style="color:var(--mut);font-size:12px;margin-top:4px">${esc(x.text.slice(0, 140))}</div>` : ''}
     <div class="phs" id="ph-${x.k}${esc(x.id)}">${x.thumb ? `<img src="data:image/png;base64,${b64(x.thumb)}" alt="">` : ''}<button class="btn ghost sm" data-act="phload" data-k="${x.k}" data-pid="${esc(x.pid)}" data-id="${esc(x.id)}">Fotoğrafları göster</button></div>
     <div class="acts">${x.k === 'p' ? `<button class="btn red sm" data-act="phpdel" data-pid="${esc(x.pid)}">Ürün fotoğraflarını sil</button><button class="btn red sm" data-act="delprod" data-pid="${esc(x.pid)}">Ürünü sil</button>`
       : `<button class="btn red sm" data-act="phrdel" data-pid="${esc(x.pid)}" data-id="${esc(x.id)}">Yorumun fotoğraflarını sil</button><button class="btn red sm" data-act="delrev" data-pid="${esc(x.pid)}" data-rid="${esc(x.id)}">Yorumu sil</button>`}</div></div>`;
-  return `<div class="meta">${nf(every.filter(x => x.time > seen).length)} yeni · ${nf(unchk.length)} otomatik kontrol edilmemiş · Fotoğraflar eklenirken otomatik kontrol edilir; internet ya da sunucu sorunu yüzünden kontrol edilemeyenler ve eski sürümden gelenler burada, onlara göz at</div>
+  return `<div class="meta">${nf(every.filter(x => x.time > seen).length)} yeni · ${nf(unchk.length)} kontrol bekliyor · Fotoğraflar eklenirken otomatik kontrol edilir; internet ya da sunucu sorunu yüzünden kontrol edilemeyenler ve eski sürümden gelenler burada, onlara göz at</div>
     <div class="acts" style="margin-bottom:6px">${[['all', 'Tüm fotoğraflar'], ['unchecked', `Otomatik kontrol edilmeyenler (${nf(unchk.length)})`]].map(([k, t]) => `<button class="btn sm ${phFilter === k ? '' : 'ghost'}" data-act="phf" data-f="${k}">${t}</button>`).join('')}
       <button class="btn ghost sm" data-act="phseen">Hepsini görüldü say</button></div>
-    ${l.map(card).join('') || '<div class="empty">Henüz fotoğraf yok</div>'}
+    ${l.map(card).join('') || '<div class="empty">' + (phFilter === 'unchecked' ? 'Kontrol bekleyen fotoğraf yok' : 'Henüz fotoğraf yok') + '</div>'}
     ${all.length > l.length ? '<button class="more" id="morePh">Daha fazla göster</button>' : ''}`;
 }
 
@@ -1083,9 +1118,9 @@ function viewBanned() {
   const accBy = new Map(S.accounts.map(a => [a.uid, a]));
   const l = [...S.banned].sort((a, b) => (b.time || 0) - (a.time || 0));
   return `<div class="meta">${nf(l.length)} askıya alınmış hesap</div>
-    <div class="tw"><table><tr><th>Hesap</th><th>E-posta</th><th>Tarih</th><th>Sebep</th><th></th></tr>
+    <div class="tw rt"><table><tr><th>Hesap</th><th>E-posta</th><th>Tarih</th><th>Sebep</th><th></th></tr>
     ${l.map(b => { const a = accBy.get(b.id); return `<tr><td><b>${esc(b.name || a?.name || b.id.slice(0, 8))}</b><br><span class="mono" style="color:var(--mut);font-size:11px">${esc(b.id.slice(0, 8))}…</span></td>
-      <td>${esc(a?.email || a?.phone || '—')}</td><td>${fmtDT(b.time)}</td><td class="txt">${b.reason ? esc(b.reason) : '<span style="color:var(--mut)">sebep yazılmadı</span>'}</td>
+      <td data-l="E-posta">${esc(a?.email || a?.phone || '—')}</td><td data-l="Tarih">${fmtDT(b.time)}</td><td class="txt">${b.reason ? esc(b.reason) : '<span style="color:var(--mut)">sebep yazılmadı</span>'}</td>
       <td><button class="btn ghost sm" data-act="unban" data-uid="${esc(b.id)}">Banı kaldır</button></td></tr>`; }).join('') || '<tr><td colspan="5" class="empty">Askıya alınmış hesap yok</td></tr>'}
     </table></div>`;
 }
@@ -1098,9 +1133,9 @@ function viewUsers() {
   const bannedSet = new Set(S.banned.map(b => b.id));
   return `<div class="tools"><input type="search" id="uq" placeholder="Ad veya e-posta ara…" value="${esc(uq)}"></div>
     <div class="meta">${nf(l.length)} kullanıcı · e-posta bilgisi, uygulamayı yeni sürümle açan hesaplar için görünür</div>
-    <div class="tw"><table><tr><th>Kullanıcı adı</th><th>E-posta / telefon</th><th>Yöntem</th><th>Kayıt</th><th>Son görülme</th><th></th></tr>
+    <div class="tw rt"><table><tr><th>Kullanıcı adı</th><th>E-posta / telefon</th><th>Yöntem</th><th>Kayıt</th><th>Son görülme</th><th></th></tr>
     ${shown.map(a => `<tr class="cl" data-a="${esc(a.uid)}"><td><b>${esc(a.name)}</b>${bannedSet.has(a.uid) ? ' <span class="pill r">askıda</span>' : ''}</td>
-      <td>${esc(a.email || a.phone || '—')}</td><td>${esc(a.provider || '—')}</td><td>${fmtDate(a.createdAt)}</td><td>${ago(a.lastSeen)}</td>
+      <td data-l="İletişim">${esc(a.email || a.phone || '—')}</td><td data-l="Yöntem">${esc(a.provider || '—')}</td><td data-l="Kayıt">${fmtDate(a.createdAt)}</td><td data-l="Son görülme">${ago(a.lastSeen)}</td>
       <td>${bannedSet.has(a.uid) ? `<button class="btn ghost sm" data-act="unban" data-uid="${esc(a.uid)}">Banı kaldır</button>` : `<button class="btn red sm" data-act="ban" data-uid="${esc(a.uid)}" data-name="${esc(a.name)}">Askıya al</button>`}</td></tr>`).join('') || '<tr><td colspan="6" class="empty">Sonuç yok</td></tr>'}
     </table></div>${l.length > shown.length ? '<button class="more" id="moreU">Daha fazla göster</button>' : ''}`;
 }
@@ -1110,11 +1145,15 @@ function render() {
   const v = {overview: viewOverview, analiz: viewAnaliz, products: viewProducts, reviews: viewReviews, accounts: viewAccounts, risk: viewRisk, reports: viewReports, banned: viewBanned, users: viewUsers, blocks: viewBlocks, catreq: viewCatReqs, help: viewHelps, feedback: viewFeedback, crash: viewCrash, photos: viewPhotos}[tab];
   const nb = groupReports().length; const bd = $('#bdRep'); bd.textContent = nb; bd.classList.toggle('hidden', !nb);
   { const nr = riskItems().length; const b2 = $('#bdRisk'); b2.textContent = nr; b2.classList.toggle('hidden', !nr); }
-  { const np = photoItems().filter(x => x.time > phSeen() && !x.chk).length; const b5 = $('#bdPh'); b5.textContent = np > 99 ? '99+' : np; b5.classList.toggle('hidden', !np); }
+  { const np = photoItems().filter(phWaiting).length; const b5 = $('#bdPh'); b5.textContent = np > 99 ? '99+' : np; b5.classList.toggle('hidden', !np); }
   { const nc = (S.catReqs || []).filter(r => r.status === 'new').length; const b3 = $('#bdCat'); b3.textContent = nc; b3.classList.toggle('hidden', !nc); }
   { const nh = (S.helps || []).filter(r => r.status === 'new' && !isFb(r)).length; const b4 = $('#bdHelp'); b4.textContent = nh; b4.classList.toggle('hidden', !nh); }
   { const nc = (S.crashes || []).filter(c => c.time && c.time.getTime() > Date.now() - 86400e3).length; const b6 = $('#bdCrash'); b6.textContent = nc; b6.classList.toggle('hidden', !nc); }
   { const nf2 = (S.helps || []).filter(r => r.status === 'new' && isFb(r)).length; const b5 = $('#bdFb'); b5.textContent = nf2; b5.classList.toggle('hidden', !nf2); }
+  { // telefondaki menü düğmesi: açık bölümün adı + bekleyen iş sayısı
+    $('#menuNm').textContent = [...document.querySelector('.tab.on').childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim();
+    const t = nb + riskItems().length + photoItems().filter(phWaiting).length + (S.catReqs || []).filter(r => r.status === 'new').length + (S.helps || []).filter(r => r.status === 'new').length;
+    const b = $('#bdAll'); b.textContent = t > 99 ? '99+' : t; b.classList.toggle('hidden', !t); }
   $('#view').innerHTML = v();
   const bind = (id, ev, fn) => { const e = $(id); if (e) e.addEventListener(ev, fn); };
   bind('#pq', 'input', e => { pq = e.target.value; lim.products = 60; keepFocus(render, '#pq'); });
@@ -1149,7 +1188,7 @@ document.addEventListener('click', async e => {
   if (act === 'unban') { const r = await ask({title: 'Banı kaldır', body: 'Bu hesap yeniden giriş yapabilecek.', ok: 'Banı kaldır'}); if (r.ok) run(() => A.unban(d.uid), 'Ban kaldırıldı'); return; }
   if (act === 'ban') { const r = await ask({title: `“${d.name}” askıya alınsın mı?`, body: 'Kullanıcı çıkış yaptırılır ve giriş yapamaz. İsteğe bağlı bir not yazarsan kullanıcıya bildirim gider, boş bırakırsan gitmez.', input: 'Neden? (isteğe bağlı)', ok: 'Askıya al', danger: true}); if (r.ok) run(async () => { await A.ban(d.uid, d.name, r.value); $('#drawer').classList.add('hidden'); }, 'Hesap askıya alındı'); return; }
   if (act === 'phf') { phFilter = d.f; lim.photos = 30; render(); return; }
-  if (act === 'phseen') { store.set('tp_ph_seen', String(Date.now())); render(); return; }
+  if (act === 'phseen') { run(async () => { await A.markPhotosSeen(photoItems().filter(phWaiting)); store.set('tp_ph_seen', String(Date.now())); render(); }, 'Hepsi görüldü sayıldı'); return; }
   if (act === 'phload') {
     const box = $('#ph-' + d.k + (d.k === 'p' ? d.pid : d.id)) || b.parentElement; b.textContent = 'Yükleniyor…'; b.disabled = true;
     try {
@@ -1289,7 +1328,7 @@ function demoData() {
   const names = ['Ayşe K.', 'Mehmet', 'Elif D.', 'Can Y.', 'Zeynep', 'Burak T.', 'Selin', 'Emre A.', 'Deniz', 'Gizem', 'Oğuz', 'Merve', 'Kaan', 'Ece', 'Tolga', 'Naz', 'Berk', 'Aslı', 'Cem', 'İpek'];
   const prods = [['Eti Burçak', 'Eti', ['Atıştırmalık']], ['Ülker Çikolatalı Gofret', 'Ülker', ['Çikolata']], ['Sütaş Süzme Yoğurt', 'Sütaş', ['Süt ürünleri']], ['Pınar Süt 1L', 'Pınar', ['Süt ürünleri']], ['Torku Banvit Piliç', 'Torku', ['Et']], ['Dimes Şeftali Suyu', 'Dimes', ['İçecek']], ['Namet Sucuk', 'Namet', ['Et']], ['Lipton Ice Tea', 'Lipton', ['İçecek']], ['Doğuş Çay', 'Doğuş', ['İçecek']], ['Tadelle Çikolata', 'Ülker', ['Çikolata']], ['Çaykur Rize Çayı', 'Çaykur', ['İçecek']], ['Uno Ekmek', 'Uno', ['Fırın']], ['Banvit Nugget', 'Banvit', ['Dondurulmuş']], ['Peyman Fındık Ezmesi', 'Peyman', ['Kahvaltılık']], ['Eker Ayran', 'Eker', ['İçecek']]];
   const markets = ['BİM', 'A101', 'ŞOK', 'Migros', 'CarrefourSA'], cities = ['İstanbul', 'Ankara', 'İzmir', 'Elazığ', 'Bursa', 'Antalya', 'Adana'];
-  const products = prods.map((p, i) => ({id: String(1000 + i), name: p[0], brand: p[1], cats: p[2], createdAt: new Date(Date.now() - rnd() * 40 * 86400000), createdBy: 'u' + (i % 12), barcode: '86900' + (10000 + i)}));
+  const products = prods.map((p, i) => ({id: String(1000 + i), name: p[0], brand: p[1], cats: p[2], createdAt: new Date(Date.now() - rnd() * 40 * 86400000), createdBy: 'u' + (i % 12), hasPh: i % 3 === 0, barcode: '86900' + (10000 + i)}));
   const accounts = Array.from({length: 74}, (_, i) => ({uid: 'u' + i, name: names[i % names.length] + (i >= names.length ? ' ' + (i + 1) : ''), provider: pick(['google', 'google', 'e-posta', 'telefon']), email: 'kullanici' + i + '@ornek.com', phone: '',
     createdAt: new Date(Date.now() - rnd() * 45 * 86400000), lastSeen: new Date(Date.now() - rnd() * rnd() * 20 * 86400000), days: Array.from({length: 1 + Math.floor(rnd() * 14)}, (_, j) => String(j))}));
   accounts.slice(0, 5).forEach((a, i) => a.lastSeen = new Date(Date.now() - i * 60000));
@@ -1323,9 +1362,9 @@ function demoData() {
 }
 
 /* ── gerçek mod: canlı (onSnapshot) dinleme ── */
-const mapProduct = d => {const m = d.data(); return {id: d.id, name: m.name || '', brand: m.brand || '', cats: m.categories || [], createdAt: ts(m.createdAt), createdBy: m.createdBy || '', barcode: m.barcode || '', qscore: Number(m.qscore) || 0, qstate: m.qstate || '', qwhy: m.qwhy || [], thumb: m.thumb || '', phCheck: m.phCheck === true, ai: m.ai || ''};};
+const mapProduct = d => {const m = d.data(); return {id: d.id, name: m.name || '', brand: m.brand || '', cats: m.categories || [], createdAt: ts(m.createdAt), createdBy: m.createdBy || '', barcode: m.barcode || '', qscore: Number(m.qscore) || 0, qstate: m.qstate || '', qwhy: m.qwhy || [], thumb: m.thumb || '', hasPh: !!m.thumb || 'phCheck' in m, phCheck: m.phCheck === true, phSeen: m.phSeen === true, ai: m.ai || ''};};
 const mapReview = d => {const m = d.data(), v = Object.values(m.votes || {}); return {id: d.id, pid: m.productId, uid: m.uid || '', user: m.user || '', rating: Number(m.rating) || 0, price: Number(m.price) || 0,
-  market: m.market || '', city: m.city || '', text: m.text || '', date: ts(m.createdAt) || ts(m.date), photos: Number(m.photos) || 0, phCheck: m.phCheck === true, reports: (m.reports || []).length,
+  market: m.market || '', city: m.city || '', text: m.text || '', date: ts(m.createdAt) || ts(m.date), photos: Number(m.photos) || 0, phCheck: m.phCheck === true, phSeen: m.phSeen === true, reports: (m.reports || []).length,
   up: v.filter(x => x === 1).length, down: v.filter(x => x === -1).length, qscore: Number(m.qscore) || 0, qstate: m.qstate || '', qwhy: m.qwhy || []};};
 const mapAccount = d => {const m = d.data(); return {uid: d.id, name: m.name || '', provider: m.provider || '', email: m.email || '', phone: m.phone || '', createdAt: ts(m.createdAt), lastSeen: ts(m.lastSeen), days: m.days || []};};
 const mapCatReq = d => {const m = d.data(); return {id: d.id, uid: m.uid || '', user: m.user || '', cat: m.cat || '', why: m.why || '', time: ts(m.time), status: m.status || 'new', reply: m.reply || ''};};
@@ -1459,12 +1498,22 @@ const A = {
     const snap = await FS.getDocs(ref);
     return snap.docs.map(x => x.data()).sort((a, b) => (Number(a.i) || 0) - (Number(b.i) || 0)).map(x => x.b).filter(Boolean);
   },
+  // "Görüldü" bilgisi içeriğin kendisine yazılır: telefonda da bilgisayarda da aynı görünür
+  async markPhotosSeen(items) {
+    if (DEMO) { items.forEach(x => { const o = x.k === 'r' ? demoRaw.reviews.find(r => r.id === x.id) : demoRaw.products.find(p => p.id === x.id); if (o) o.phSeen = true; }); return recompute(); }
+    const {db, FS} = fb;
+    for (let i = 0; i < items.length; i += 400) {
+      const b = FS.writeBatch(db);
+      items.slice(i, i + 400).forEach(x => b.update(x.k === 'r' ? FS.doc(db, 'products', String(x.pid), 'reviews', x.id) : FS.doc(db, 'products', String(x.pid)), {phSeen: true}));
+      await b.commit();
+    }
+  },
   async delProductPhotos(pid) {
-    if (DEMO) { const p = demoRaw.products.find(x => String(x.id) === String(pid)); if (p) p.thumb = ''; return recompute(); }
+    if (DEMO) { const p = demoRaw.products.find(x => String(x.id) === String(pid)); if (p) Object.assign(p, {thumb: '', hasPh: false}); return recompute(); }
     const {db, FS} = fb, pr = FS.doc(db, 'products', String(pid));
     const pp = await FS.getDocs(FS.collection(pr, 'photos'));
     await delAll(pp.docs.map(x => x.ref));
-    await FS.updateDoc(pr, {thumb: FS.deleteField()});
+    await FS.updateDoc(pr, {thumb: FS.deleteField(), phCheck: FS.deleteField()});
   },
   async delReviewPhotos(pid, rid) {
     if (DEMO) { const r = demoRaw.reviews.find(x => x.id === rid); if (r) r.photos = 0; return recompute(); }
@@ -1596,8 +1645,11 @@ async function refresh() {
 
 /* ─────────────  başlangıç  ───────────── */
 document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
-  tab = b.dataset.t; document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === b)); render(); window.scrollTo(0, 0);
+  tab = b.dataset.t; document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === b)); menuOpen(false); render(); window.scrollTo(0, 0);
 }));
+const menuOpen = on => { $('.side').classList.toggle('open', on); $('#menuBtn').setAttribute('aria-expanded', on); };
+$('#menuBtn').addEventListener('click', () => menuOpen(!$('.side').classList.contains('open')));
+document.addEventListener('click', e => { if (!e.target.closest('.side')) menuOpen(false); });
 $('#btnRefresh').addEventListener('click', refresh);
 
 setInterval(() => { if (S) setUpd(); }, 1000);
