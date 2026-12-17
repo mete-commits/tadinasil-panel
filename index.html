@@ -11,7 +11,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-/* ── Raf Karnesi panel · sürüm 28 · iki tema: Buz (mavi cam) ve Bordo (sıcak cam) ── */
+/* ── Raf Karnesi panel · sürüm 29 · iki tema: Buz (mavi cam) ve Bordo (sıcak cam) ── */
 :root,[data-theme="buz"]{
   --bgA:#0d3346;--bgB:#1a5b78;--bgC:#0f3a52;--glowA:#4fb0d0;--glowB:#2c7aa8;
   --side:rgba(9,38,55,.46);--sideFg:#f2f9fc;--sideMut:#a9c9d8;--sideOn:rgba(255,255,255,.92);--sideOnFg:#0d2230;--sideHover:rgba(255,255,255,.12);
@@ -220,6 +220,8 @@ td.num,th.num{text-align:right;font-family:var(--mono)}
 .star{color:var(--yel)}
 .txt{max-width:420px;color:var(--fg);opacity:.88;overflow-wrap:anywhere}
 td.txt{min-width:220px}
+.rvt td.c-user,.rvt td.c-prod{overflow-wrap:anywhere;min-width:90px}.rvt .c-star,.rvt .c-price{white-space:nowrap}
+@media(min-width:641px){.rvt th,.rvt td{padding-left:9px;padding-right:9px}.rvt td.txt{min-width:170px}}
 /* telefon: tablo satırları kart olur (td'deki data-l, değerin soluna yazılan etikettir) */
 @media(max-width:640px){
   table{min-width:0}
@@ -236,7 +238,9 @@ td.txt{min-width:220px}
   .rvt .c-prod{grid-area:prod;font-weight:700;font-size:15px}.rvt .c-prod span{font-weight:400}
   .rvt .c-star{grid-area:star;text-align:right}.rvt .c-price{grid-area:price;text-align:right}
   .rvt .txt{grid-area:text;font-size:15px;padding:8px 0;opacity:1}
-  .rvt .c-user{grid-area:user}.rvt .c-user br{display:none}
+  .rvt .c-user{grid-area:user;min-width:0}.rvt .c-user br{display:none}
+  .rvt .c-prod span,.rvt .c-user span{font-size:13px!important}
+  .rvt .txt{line-height:1.5;min-width:0}
   .rvt .c-date{grid-area:date;font-size:12px;color:var(--mut)}
   .rvt .c-del{grid-area:del;align-self:end}
   .rvt .empty{grid-column:1/-1}
@@ -259,6 +263,14 @@ td.txt{min-width:220px}
 .btn.ghost.sm{padding:6px 13px}
 .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .phs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.phs img{width:150px;height:150px;object-fit:cover;border-radius:var(--r-m);border:1px solid var(--line);cursor:zoom-in;background:var(--bg2)}
+/* uzun ad, bağlantı ya da harf dizisi ekranı itmesin */
+.rep,.card,.rv,.risk,#drawer .sheet{overflow-wrap:anywhere;min-width:0}
+/* uzun metin 5 satırda kesilir, "Devamını gör" ile açılır */
+.kisalt{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.kisalt.acik{display:block}
+.devam{display:block;background:none;border:0;padding:6px 0;color:var(--blue);font:650 13px/1.4 inherit;cursor:pointer}
+@media(max-width:640px){.devam{min-height:48px}.rv p,.rep blockquote{font-size:15px;line-height:1.5}}
+.phok{width:100%;min-height:48px;margin-bottom:10px}
 /* moderasyon kartları (Buz temasının "Moderation" görünümü) */
 .rep{background:var(--card);border:1px solid var(--stageLine);border-radius:var(--r-xl);padding:14px;margin-top:12px;box-shadow:0 6px 18px rgba(0,0,0,.06)}
 .rep .t{display:flex;gap:8px;flex-wrap:wrap;align-items:center;color:var(--mut);font-size:12px}
@@ -350,7 +362,7 @@ main>.meta,#view>.meta{opacity:.8}
 <div id="gate" class="hidden">
   <div class="lbox">
     <img class="lg" src="icon-192.png" alt="Raf Karnesi logosu"><h1>Raf <span style="color:var(--acc)">Karnesi</span></h1>
-    <p>Erişim kodu</p><div style="position:fixed;bottom:8px;right:10px;font-size:11px;color:var(--mut)">sürüm 28</div>
+    <p>Erişim kodu</p><div style="position:fixed;bottom:8px;right:10px;font-size:11px;color:var(--mut)">sürüm 29</div>
     <input id="gc" type="password" placeholder="Kodu yaz" autocomplete="off" style="width:100%;margin-bottom:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg2,#0f141b);color:var(--fg);font:inherit">
     <button class="btn" id="gb" style="width:100%">Devam</button>
     <div class="err" id="gerr"></div>
@@ -360,7 +372,7 @@ main>.meta,#view>.meta{opacity:.8}
 <div id="login" class="hidden">
   <div class="lbox">
     <h1>Raf <span style="color:var(--acc)">Karnesi</span></h1>
-    <p>Yönetim paneli</p><div style="position:fixed;bottom:8px;right:10px;font-size:11px;color:var(--mut)">sürüm 28</div>
+    <p>Yönetim paneli</p><div style="position:fixed;bottom:8px;right:10px;font-size:11px;color:var(--mut)">sürüm 29</div>
     <button class="btn" id="btnLogin" style="width:100%">Google ile giriş yap</button>
     <div style="margin:16px 0 10px;color:var(--mut);font-size:12px">veya e-posta ile</div>
     <input id="em" type="email" placeholder="E-posta" autocomplete="username" style="width:100%;margin-bottom:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--fg);font:inherit">
@@ -394,7 +406,7 @@ main>.meta,#view>.meta{opacity:.8}
       <button class="tab" data-t="feedback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Geri bildirim<span class="bd hidden" id="bdFb"></span></button>
       <button class="tab" data-t="crash"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>Çökmeler<span class="bd hidden" id="bdCrash"></span></button>
     </nav>
-    <div class="sidefoot">Giriş yapan<b id="who2"></b><span>sürüm 28</span></div>
+    <div class="sidefoot">Giriş yapan<b id="who2"></b><span>sürüm 29</span></div>
   </aside>
   <div class="mainwrap">
     <header class="top">
@@ -866,7 +878,7 @@ function viewReviews() {
     ${shown.map(r => `<tr><td class="mono c-date" style="white-space:nowrap">${fmtDT(r.date)}</td><td class="c-user">${esc(r.user)}<br> <span style="color:var(--mut);font-size:11px">${esc(r.city)}</span></td>
       <td class="c-prod">${esc(S.pById.get(String(r.pid))?.name || '#' + r.pid)}<br><span style="color:var(--mut);font-size:11px">${esc(r.market)}</span></td>
       <td class="num c-star">${stars(r.rating)}</td><td class="num c-price">${r.price > 0 ? nf(r.price) + '₺' : '—'}</td>
-      <td class="txt">${esc(r.text)}${r.photos ? ` <span class="pill b">📷 ${r.photos}</span>` : ''}${r.reports ? ` <span class="pill r">⚑ ${r.reports}</span>` : ''}${(r.up || r.down) ? ` <span class="pill">👍${r.up} 👎${r.down}</span>` : ''}</td><td class="c-del"><button class="btn red sm" data-act="delrev" data-pid="${esc(r.pid)}" data-rid="${esc(r.id)}" title="Yorumu sil" aria-label="Yorumu sil">🗑</button></td></tr>`).join('') || '<tr><td colspan="7" class="empty">Sonuç yok</td></tr>'}
+      <td class="txt"><div class="kisalt">${esc(r.text)}</div>${r.photos ? ` <span class="pill b">📷 ${r.photos}</span>` : ''}${r.reports ? ` <span class="pill r">⚑ ${r.reports}</span>` : ''}${(r.up || r.down) ? ` <span class="pill">👍${r.up} 👎${r.down}</span>` : ''}</td><td class="c-del"><button class="btn red sm" data-act="delrev" data-pid="${esc(r.pid)}" data-rid="${esc(r.id)}" title="Yorumu sil" aria-label="Yorumu sil">🗑</button></td></tr>`).join('') || '<tr><td colspan="7" class="empty">Sonuç yok</td></tr>'}
     </table></div>${l.length > shown.length ? '<button class="more" id="moreR">Daha fazla göster</button>' : ''}`;
 }
 
@@ -914,7 +926,7 @@ function viewReports() {
     const real = r.reviewerUid && r.reviewerUid !== 'deleted' && !r.reviewerUid.startsWith('sample');
     return `<div class="rep"><div class="t"><span class="mono">${fmtDT(r.time)}</span><span class="pill r">⚑ ${g.length} şikâyet</span><span class="pill b">${rep ? 'Cevap' : 'Kullanıcı'}</span></div>
       <div style="margin-top:6px">${rep ? 'Cevabı yazan' : 'Şikâyet edilen'} <b>${esc(r.reviewer)}</b>${ban ? ' <span class="pill r">askıda</span>' : ''} <span style="color:var(--mut);font-size:12px">· ${esc(r.productName)}</span></div>
-      ${rep ? `<blockquote>${esc(r.excerpt)}</blockquote>` : ''}
+      ${rep ? `<blockquote><div class="kisalt">${esc(r.excerpt)}</div></blockquote>` : ''}
       ${g.map(x => `<div class="rv" style="padding:6px 0"><b style="color:var(--fg)">${esc(x.reporter || 'bilinmiyor')}</b> <span class="mono" style="color:var(--mut)">${fmtDT(x.time)}</span><br>${esc(x.reason)}</div>`).join('')}
       <div class="acts">${rep ? `<button class="btn red sm" data-act="replydel" data-id="${esc(r.id)}">Cevabı sil</button>` : ''}
         ${real ? (ban ? `<button class="btn ghost sm" data-act="unban" data-uid="${esc(r.reviewerUid)}">Banı kaldır</button>` : `<button class="btn red sm" data-act="ban" data-uid="${esc(r.reviewerUid)}" data-name="${esc(r.reviewer)}">Kullanıcıyı askıya al</button>`) : ''}
@@ -933,7 +945,7 @@ function viewReports() {
       <div style="margin-top:6px"><b>${esc(r.productName)}</b> · yorumcu <b>${esc(r.reviewer)}</b>
         ${bannedSet.has(r.reviewerUid) ? '<span class="pill r">askıda</span>' : ''}
         <span style="color:var(--mut);font-size:12px">· ${rn} yorum, ${rc} şikâyet</span></div>
-      <blockquote>${esc(rv ? rv.text : r.excerpt)}${rv ? '' : '<br><span style="color:var(--yel)">(yorum zaten silinmiş)</span>'}</blockquote>
+      <blockquote><div class="kisalt">${esc(rv ? rv.text : r.excerpt)}</div>${rv ? '' : '<span style="color:var(--yel)">(yorum zaten silinmiş)</span>'}</blockquote>
       <div>${Object.entries(tally).map(([k, v]) => `<span class="pill">${esc(k)} × ${v}</span>`).join(' ')}</div>
       <details style="margin-top:8px"><summary style="cursor:pointer;color:var(--acc)">Kim, neden şikâyet etti? (${n})</summary>
         ${g.map(x => `<div class="rv" style="padding:6px 0"><b style="color:var(--fg)">${esc(x.reporter || 'bilinmiyor')}</b> <span class="mono" style="color:var(--mut)">${fmtDT(x.time)}</span><br>${esc(x.reason)}</div>`).join('')}</details>
@@ -973,7 +985,7 @@ function viewRisk() {
   const unsCard = x => `<div class="card" style="margin-bottom:10px;display:flex;gap:12px;align-items:flex-start">
     ${x.thumb ? `<img src="data:image/png;base64,${b64(x.thumb)}" style="width:72px;height:72px;object-fit:cover;border-radius:12px;flex:none">` : ''}
     <div style="flex:1;min-width:0"><div class="meta"><span class="pill b">Gıda mı, kontrol et</span>${x.state === 'high' ? ' <span class="pill r">gizli</span>' : ''} <b>${esc(x.user || x.uid.slice(0, 8) || '—')}</b></div>
-    <div class="txt" style="margin:6px 0">${esc(x.text || '—')}</div>
+    <div class="txt kisalt" style="margin:6px 0">${esc(x.text || '—')}</div>
     <div class="acts"><button class="btn sm" data-act="aiok" data-pid="${esc(x.pid)}">Sorun yok</button>
       <button class="btn red sm" data-act="rkno" data-k="p" data-pid="${esc(x.pid)}" data-id="${esc(x.id)}" data-uid="${esc(x.uid)}" data-pname="${esc(x.pname)}">Gizle (uyar)</button>
       <button class="btn ghost sm" data-act="rkdel" data-k="p" data-pid="${esc(x.pid)}" data-id="${esc(x.id)}" data-uid="${esc(x.uid)}" data-pname="${esc(x.pname)}">Sil</button></div></div></div>`;
@@ -981,13 +993,13 @@ function viewRisk() {
   const rejCard = x => `<div class="card" style="margin-bottom:10px;display:flex;gap:12px;align-items:flex-start">
     ${x.thumb ? `<img src="data:image/png;base64,${b64(x.thumb)}" style="width:72px;height:72px;object-fit:cover;border-radius:12px;flex:none">` : ''}
     <div style="flex:1;min-width:0"><div class="meta"><span class="pill r">${x.ai === 'nsfw' ? 'Uygunsuz fotoğraf' : 'Gıda ürünü değil'}</span> <b>${esc(x.user || x.uid.slice(0, 8) || '—')}</b></div>
-    <div class="txt" style="margin:6px 0">${esc(x.text || '—')}</div>
+    <div class="txt kisalt" style="margin:6px 0">${esc(x.text || '—')}</div>
     <div class="acts"><button class="btn sm" data-act="rkok" data-k="p" data-pid="${esc(x.pid)}" data-id="${esc(x.id)}">Hatalı, yayına al</button>
       <button class="btn red sm" data-act="rkpen" data-k="p" data-pid="${esc(x.pid)}" data-id="${esc(x.id)}" data-uid="${esc(x.uid)}" data-pname="${esc(x.pname)}">−${PEN_PTS} puanla reddet</button>
       <button class="btn ghost sm" data-act="rkno" data-k="p" data-pid="${esc(x.pid)}" data-id="${esc(x.id)}" data-uid="${esc(x.uid)}" data-pname="${esc(x.pname)}">Puansız reddet (uyar)</button>
       <button class="btn ghost sm" data-act="rkdel" data-k="p" data-pid="${esc(x.pid)}" data-id="${esc(x.id)}" data-uid="${esc(x.uid)}" data-pname="${esc(x.pname)}">Sil</button></div></div></div>`;
   const card = x => `<div class="card" style="margin-bottom:10px"><div class="meta"><span class="pill ${x.state === 'high' ? 'r' : 'b'}">%${Math.round(x.score)} risk</span> <span class="pill">${x.kind === 'r' ? 'Yorum' : 'Ürün'}</span> <b>${esc(x.user || x.uid.slice(0, 8) || '—')}</b>${x.kind === 'r' && x.pname ? ' · ' + esc(x.pname) : ''}</div>
-    <div class="txt" style="margin:6px 0">${esc(x.text || '—')}</div>
+    <div class="txt kisalt" style="margin:6px 0">${esc(x.text || '—')}</div>
     <div style="margin-bottom:8px">${(x.why || []).map(w => `<span class="pill">${esc(w)}</span> `).join('') || '<span style="color:var(--mut)">neden kaydı yok</span>'}</div>
     <div class="acts"><button class="btn sm" data-act="rkok" data-k="${x.kind}" data-pid="${esc(x.pid)}" data-id="${esc(x.id)}">Puan ver${x.state === 'high' ? ' ve yayına al' : ''}</button>
       <button class="btn red sm" data-act="rkno" data-k="${x.kind}" data-pid="${esc(x.pid)}" data-id="${esc(x.id)}" data-uid="${esc(x.uid)}" data-pname="${esc(x.pname)}">Puan verme (gizle + uyar)</button>
@@ -1009,20 +1021,21 @@ function photoItems() {
 // Kontrol bekleyen: ne otomatik kontrolden geçmiş ne de yönetici "görüldü" demiş
 const phWaiting = x => !x.chk && !x.vu;
 let phFilter = 'all';
+const PH_BATCH = 50; // "Hepsini görüldü say" bir basışta en fazla bu kadarını işaretler
 function viewPhotos() {
   const every = photoItems(), seen = phSeen();
   const unchk = every.filter(phWaiting);
-  const all = phFilter === 'unchecked' ? unchk : every, l = all.slice(0, lim.photos || 30);
-  const card = x => `<div class="rep"><div class="t"><span class="mono">${fmtDT(x.time)}</span>${x.time > seen ? '<span class="pill b">yeni</span>' : ''}${x.chk ? '<span class="pill g">otomatik kontrol ✓</span>' : x.vu ? '<span class="pill g">görüldü ✓</span>' : '<span class="pill r">otomatik kontrol yok</span>'}<span class="pill">${x.k === 'p' ? 'Ürün' : 'Yorum · 📷 ' + x.n}</span></div>
+  const all = phFilter === 'unchecked' ? unchk : phFilter === 'checked' ? every.filter(x => !phWaiting(x)) : every, l = all.slice(0, lim.photos || 30);
+  const card = x => `<div class="rep">${phWaiting(x) ? `<button class="btn phok" data-act="phok" data-k="${x.k}" data-id="${esc(x.id)}">✓ Sorun yok</button>` : ''}<div class="t"><span class="mono">${fmtDT(x.time)}</span>${x.time > seen ? '<span class="pill b">yeni</span>' : ''}${x.chk ? '<span class="pill g">otomatik kontrol ✓</span>' : x.vu ? '<span class="pill g">görüldü ✓</span>' : '<span class="pill r">otomatik kontrol yok</span>'}<span class="pill">${x.k === 'p' ? 'Ürün' : 'Yorum · 📷 ' + x.n}</span></div>
     <div style="margin-top:6px"><b>${esc(x.title)}</b> <span style="color:var(--mut);font-size:12px">· ${esc(x.who || 'bilinmiyor')}</span></div>
     ${x.text ? `<div style="color:var(--mut);font-size:12px;margin-top:4px">${esc(x.text.slice(0, 140))}</div>` : ''}
     <div class="phs" id="ph-${x.k}${esc(x.id)}">${x.thumb ? `<img src="data:image/png;base64,${b64(x.thumb)}" alt="">` : ''}<button class="btn ghost sm" data-act="phload" data-k="${x.k}" data-pid="${esc(x.pid)}" data-id="${esc(x.id)}">Fotoğrafları göster</button></div>
     <div class="acts">${x.k === 'p' ? `<button class="btn red sm" data-act="phpdel" data-pid="${esc(x.pid)}">Ürün fotoğraflarını sil</button><button class="btn red sm" data-act="delprod" data-pid="${esc(x.pid)}">Ürünü sil</button>`
       : `<button class="btn red sm" data-act="phrdel" data-pid="${esc(x.pid)}" data-id="${esc(x.id)}">Yorumun fotoğraflarını sil</button><button class="btn red sm" data-act="delrev" data-pid="${esc(x.pid)}" data-rid="${esc(x.id)}">Yorumu sil</button>`}</div></div>`;
   return `<div class="meta">${nf(every.filter(x => x.time > seen).length)} yeni · ${nf(unchk.length)} kontrol bekliyor · Fotoğraflar eklenirken otomatik kontrol edilir; internet ya da sunucu sorunu yüzünden kontrol edilemeyenler ve eski sürümden gelenler burada, onlara göz at</div>
-    <div class="acts" style="margin-bottom:6px">${[['all', 'Tüm fotoğraflar'], ['unchecked', `Otomatik kontrol edilmeyenler (${nf(unchk.length)})`]].map(([k, t]) => `<button class="btn sm ${phFilter === k ? '' : 'ghost'}" data-act="phf" data-f="${k}">${t}</button>`).join('')}
-      <button class="btn ghost sm" data-act="phseen">Hepsini görüldü say</button></div>
-    ${l.map(card).join('') || '<div class="empty">' + (phFilter === 'unchecked' ? 'Kontrol bekleyen fotoğraf yok' : 'Henüz fotoğraf yok') + '</div>'}
+    <div class="acts" style="margin-bottom:6px">${[['all', 'Tüm fotoğraflar'], ['unchecked', `Otomatik kontrol edilmeyenler (${nf(unchk.length)})`], ['checked', `Kontrol edilenler (${nf(every.length - unchk.length)})`]].map(([k, t]) => `<button class="btn sm ${phFilter === k ? '' : 'ghost'}" data-act="phf" data-f="${k}">${t}</button>`).join('')}
+      ${unchk.length ? `<button class="btn ghost sm" data-act="phseen">Hepsini görüldü say (ilk ${Math.min(PH_BATCH, unchk.length)})</button>` : ''}</div>
+    ${l.map(card).join('') || '<div class="empty">' + (phFilter === 'unchecked' ? 'Kontrol bekleyen fotoğraf yok' : phFilter === 'checked' ? 'Henüz kontrol edilen fotoğraf yok' : 'Henüz fotoğraf yok') + '</div>'}
     ${all.length > l.length ? '<button class="more" id="morePh">Daha fazla göster</button>' : ''}`;
 }
 
@@ -1103,7 +1116,7 @@ function helpList(all, filt, kind) {
   const card = r => `<div class="rep"><div class="t"><span class="mono">${fmtDT(r.time)}</span>${stPill(r.status)}<span class="pill ${r.topic === 'Hata bildirimi' ? 'r' : 'b'}">${esc(r.topic)}</span></div>
     <div style="margin-top:6px"><b>${esc(r.user || 'bilinmiyor')}</b>${r.phone ? ` <span style="color:var(--mut);font-size:12px">· ${esc(r.phone)}</span>` : ''}
       ${r.uid && S.accounts.some(a => a.uid === r.uid) ? ` <button class="btn ghost sm" data-act="helpacc" data-uid="${esc(r.uid)}">Hesabı gör</button>` : ''}</div>
-    <blockquote style="white-space:pre-wrap">${esc(r.text)}</blockquote>
+    <blockquote><div class="kisalt" style="white-space:pre-wrap">${esc(r.text)}</div></blockquote>
     ${r.reply ? `<div style="font-size:12px;color:var(--mut);margin-top:6px">Gönderilen cevap: ${esc(r.reply)}</div>` : ''}
     <div class="acts">
       <button class="btn sm" data-act="helpre" data-id="${esc(r.id)}">${r.reply ? 'Tekrar cevapla' : 'Cevapla'}</button>
@@ -1155,6 +1168,7 @@ function render() {
     const t = nb + riskItems().length + photoItems().filter(phWaiting).length + (S.catReqs || []).filter(r => r.status === 'new').length + (S.helps || []).filter(r => r.status === 'new').length;
     const b = $('#bdAll'); b.textContent = t > 99 ? '99+' : t; b.classList.toggle('hidden', !t); }
   $('#view').innerHTML = v();
+  kisalt($('#view'));
   const bind = (id, ev, fn) => { const e = $(id); if (e) e.addEventListener(ev, fn); };
   bind('#pq', 'input', e => { pq = e.target.value; lim.products = 60; keepFocus(render, '#pq'); });
   bind('#psort', 'change', e => { psort = e.target.value; render(); }); if ($('#psort')) $('#psort').value = psort;
@@ -1188,7 +1202,17 @@ document.addEventListener('click', async e => {
   if (act === 'unban') { const r = await ask({title: 'Banı kaldır', body: 'Bu hesap yeniden giriş yapabilecek.', ok: 'Banı kaldır'}); if (r.ok) run(() => A.unban(d.uid), 'Ban kaldırıldı'); return; }
   if (act === 'ban') { const r = await ask({title: `“${d.name}” askıya alınsın mı?`, body: 'Kullanıcı çıkış yaptırılır ve giriş yapamaz. İsteğe bağlı bir not yazarsan kullanıcıya bildirim gider, boş bırakırsan gitmez.', input: 'Neden? (isteğe bağlı)', ok: 'Askıya al', danger: true}); if (r.ok) run(async () => { await A.ban(d.uid, d.name, r.value); $('#drawer').classList.add('hidden'); }, 'Hesap askıya alındı'); return; }
   if (act === 'phf') { phFilter = d.f; lim.photos = 30; render(); return; }
-  if (act === 'phseen') { run(async () => { await A.markPhotosSeen(photoItems().filter(phWaiting)); store.set('tp_ph_seen', String(Date.now())); render(); }, 'Hepsi görüldü sayıldı'); return; }
+  if (act === 'phok') {
+    const x = photoItems().find(o => o.k === d.k && String(o.id) === d.id); if (!x) return;
+    b.disabled = true; run(() => A.markPhotosSeen([x]), 'Kontrol edilenlere taşındı'); return;
+  }
+  if (act === 'phseen') {
+    const bekleyen = photoItems().filter(phWaiting), grup = bekleyen.slice(0, PH_BATCH), kalan = bekleyen.length - grup.length;
+    b.disabled = true;
+    run(async () => { await A.markPhotosSeen(grup); if (!kalan) store.set('tp_ph_seen', String(Date.now())); render(); },
+      `${grup.length} fotoğraf görüldü sayıldı${kalan ? `, ${kalan} kaldı` : ''}`);
+    return;
+  }
   if (act === 'phload') {
     const box = $('#ph-' + d.k + (d.k === 'p' ? d.pid : d.id)) || b.parentElement; b.textContent = 'Yükleniyor…'; b.disabled = true;
     try {
@@ -1285,12 +1309,24 @@ document.addEventListener('click', async e => {
 document.addEventListener('click', e => { const im = e.target.closest('.phs img'); if (im) openSheet(`<button class="ib" data-x>← Kapat</button><img src="${esc(im.src)}" style="width:100%;border-radius:12px;margin-top:10px">`); });
 
 /* ─────────────  çekmece  ───────────── */
-function openSheet(html) { $('#sheet').innerHTML = html; $('#drawer').classList.remove('hidden'); $('#sheet').scrollTop = 0; }
+function openSheet(html) { $('#sheet').innerHTML = html; $('#drawer').classList.remove('hidden'); $('#sheet').scrollTop = 0; kisalt($('#sheet')); }
+// Sığmayan metne "Devamını gör" ekler. Açılanlar hatırlanır: canlı veri gelip liste yenilenince kapanmasın.
+const acikMetin = new Set();
+function kisalt(root) {
+  const uzun = [...root.querySelectorAll('.kisalt')].filter(e => acikMetin.has(e.textContent) || e.scrollHeight > e.clientHeight + 2);
+  uzun.forEach(e => {
+    const b = document.createElement('button'); b.className = 'devam';
+    const yaz = a => { e.classList.toggle('acik', a); b.textContent = a ? 'Daha az göster' : 'Devamını gör'; };
+    yaz(acikMetin.has(e.textContent));
+    b.onclick = ev => { ev.stopPropagation(); const a = !e.classList.contains('acik'); acikMetin[a ? 'add' : 'delete'](e.textContent); yaz(a); };
+    e.after(b);
+  });
+}
 $('#drawer').addEventListener('click', e => { if (e.target.id === 'drawer' || e.target.closest('[data-x]')) $('#drawer').classList.add('hidden'); });
 const revHtml = (r, showProduct) => `<div class="rv"><div class="h"><b style="color:var(--fg)">${esc(r.user)}</b> ${stars(r.rating)}
   ${r.price > 0 ? `<span>${nf(r.price)}₺</span>` : ''}<span>${esc(r.market)}</span><span>${esc(r.city)}</span><span>${fmtDT(r.date)}</span>
   ${showProduct ? `<span class="pill">${esc(S.pById.get(String(r.pid))?.name || '#' + r.pid)}</span>` : ''}
-  ${r.reports ? `<span class="pill r">⚑ ${r.reports}</span>` : ''}<button class="btn red sm" style="margin-left:auto" data-act="delrev" data-pid="${esc(r.pid)}" data-rid="${esc(r.id)}">🗑</button></div><p>${esc(r.text)}</p></div>`;
+  ${r.reports ? `<span class="pill r">⚑ ${r.reports}</span>` : ''}<button class="btn red sm" style="margin-left:auto" data-act="delrev" data-pid="${esc(r.pid)}" data-rid="${esc(r.id)}">🗑</button></div><p class="kisalt">${esc(r.text)}</p></div>`;
 function openProduct(id) {
   const p = S.pById.get(String(id)); if (!p) return;
   const rs = (S.revByP.get(String(id)) || []).sort((a, b) => (b.date || 0) - (a.date || 0));
