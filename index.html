@@ -11,7 +11,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-/* ── Raf Karnesi panel · sürüm 29 · iki tema: Buz (mavi cam) ve Bordo (sıcak cam) ── */
+/* ── Raf Karnesi panel · sürüm 30 · iki tema: Buz (mavi cam) ve Bordo (sıcak cam) ── */
 :root,[data-theme="buz"]{
   --bgA:#0d3346;--bgB:#1a5b78;--bgC:#0f3a52;--glowA:#4fb0d0;--glowB:#2c7aa8;
   --side:rgba(9,38,55,.46);--sideFg:#f2f9fc;--sideMut:#a9c9d8;--sideOn:rgba(255,255,255,.92);--sideOnFg:#0d2230;--sideHover:rgba(255,255,255,.12);
@@ -362,7 +362,7 @@ main>.meta,#view>.meta{opacity:.8}
 <div id="gate" class="hidden">
   <div class="lbox">
     <img class="lg" src="icon-192.png" alt="Raf Karnesi logosu"><h1>Raf <span style="color:var(--acc)">Karnesi</span></h1>
-    <p>Erişim kodu</p><div style="position:fixed;bottom:8px;right:10px;font-size:11px;color:var(--mut)">sürüm 29</div>
+    <p>Erişim kodu</p><div style="position:fixed;bottom:8px;right:10px;font-size:11px;color:var(--mut)">sürüm 30</div>
     <input id="gc" type="password" placeholder="Kodu yaz" autocomplete="off" style="width:100%;margin-bottom:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg2,#0f141b);color:var(--fg);font:inherit">
     <button class="btn" id="gb" style="width:100%">Devam</button>
     <div class="err" id="gerr"></div>
@@ -372,7 +372,7 @@ main>.meta,#view>.meta{opacity:.8}
 <div id="login" class="hidden">
   <div class="lbox">
     <h1>Raf <span style="color:var(--acc)">Karnesi</span></h1>
-    <p>Yönetim paneli</p><div style="position:fixed;bottom:8px;right:10px;font-size:11px;color:var(--mut)">sürüm 29</div>
+    <p>Yönetim paneli</p><div style="position:fixed;bottom:8px;right:10px;font-size:11px;color:var(--mut)">sürüm 30</div>
     <button class="btn" id="btnLogin" style="width:100%">Google ile giriş yap</button>
     <div style="margin:16px 0 10px;color:var(--mut);font-size:12px">veya e-posta ile</div>
     <input id="em" type="email" placeholder="E-posta" autocomplete="username" style="width:100%;margin-bottom:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--fg);font:inherit">
@@ -403,10 +403,11 @@ main>.meta,#view>.meta{opacity:.8}
       <button class="tab" data-t="accounts"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 14.2A5 5 0 0 1 22 19"/></svg>Hesaplar</button>
       <button class="tab" data-t="users"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Kullanıcılar</button>
       <button class="tab" data-t="help"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2-2.4 3.6M12 17h.01"/></svg>Yardım<span class="bd hidden" id="bdHelp"></span></button>
-      <button class="tab" data-t="feedback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Geri bildirim<span class="bd hidden" id="bdFb"></span></button>
+      <button class="tab" data-t="feedback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Öneriler<span class="bd hidden" id="bdFb"></span></button>
+      <button class="tab" data-t="bugs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h11l-1.5 4L16 12H5"/></svg>Hata bildirimleri<span class="bd hidden" id="bdBug"></span></button>
       <button class="tab" data-t="crash"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>Çökmeler<span class="bd hidden" id="bdCrash"></span></button>
     </nav>
-    <div class="sidefoot">Giriş yapan<b id="who2"></b><span>sürüm 29</span></div>
+    <div class="sidefoot">Giriş yapan<b id="who2"></b><span>sürüm 30</span></div>
   </aside>
   <div class="mainwrap">
     <header class="top">
@@ -1043,10 +1044,11 @@ function viewPhotos() {
 const normTr = t => String(t || '').toLocaleLowerCase('tr').replace(/[^a-zçğıöşü0-9]+/g, ' ').trim();
 const stLabel = {new: ['yeni', 'b'], ok: ['kabul edildi', 'g'], no: ['reddedildi', 'r'], answered: ['cevaplandı', 'g'], done: ['çözüldü', 'g']};
 const stPill = st => { const [t, c] = stLabel[st] || [st, '']; return `<span class="pill ${c}">${esc(t)}</span>`; };
-let catFilter = 'new', helpFilter = 'new', fbFilter = 'new';
+let catFilter = 'new', helpFilter = 'new', fbFilter = 'new', bugFilter = 'new';
 // Uygulamadaki ☰ → "Öneri / hata bildir" bu konularla gönderir (main.dart kFeedbackTopics)
 const FB_TOPICS = ['Öneri', 'Hata bildirimi'];
 const isFb = r => FB_TOPICS.includes(r.topic);
+const isBug = r => r.topic === 'Hata bildirimi';
 const CAT_PTS = 4; // uygulamadaki kPtsCategory ile aynı
 function viewCatReqs() {
   const all = S.catReqs || [];
@@ -1073,7 +1075,8 @@ function viewCatReqs() {
 
 /* ── Yardım mesajları ── */
 function viewHelps() { return helpList((S.helps || []).filter(r => !isFb(r)), helpFilter, 'help'); }
-function viewFeedback() { return helpList((S.helps || []).filter(isFb), fbFilter, 'fb'); }
+function viewFeedback() { return helpList((S.helps || []).filter(r => isFb(r) && !isBug(r)), fbFilter, 'fb'); }
+function viewBugs() { return helpList((S.helps || []).filter(isBug), bugFilter, 'bug'); }
 /* ── Çökmeler: uygulama yakaladığı ciddi hataların kısa özetini `crashes`
    koleksiyonuna yazar (kullanıcı kimliği yok). Aynı hata tek satırda toplanır.
    Telefonun uygulamayı tamamen kapattığı nadir yerel çökmeler sadece Crashlytics'te. ── */
@@ -1122,7 +1125,7 @@ function helpList(all, filt, kind) {
       <button class="btn sm" data-act="helpre" data-id="${esc(r.id)}">${r.reply ? 'Tekrar cevapla' : 'Cevapla'}</button>
       ${r.status !== 'done' ? `<button class="btn ghost sm" data-act="helpdone" data-id="${esc(r.id)}">Çözüldü</button>` : ''}
       <button class="btn red sm" data-act="helpdel" data-id="${esc(r.id)}">Sil</button></div></div>`;
-  return `<div class="meta">${nf(all.filter(r => r.status === 'new').length)} cevap bekleyen · ${nf(all.length)} toplam ${kind === 'fb' ? 'öneri ve hata bildirimi' : 'mesaj'} · cevabın kullanıcıya uygulama içi bildirim olarak gider</div>
+  return `<div class="meta">${nf(all.filter(r => r.status === 'new').length)} cevap bekleyen · ${nf(all.length)} toplam ${kind === 'fb' ? 'öneri' : kind === 'bug' ? 'hata bildirimi' : 'mesaj'} · cevabın kullanıcıya uygulama içi bildirim olarak gider</div>
     <div class="acts" style="margin-bottom:6px">${[['new', 'Cevap bekleyen'], ['done', 'Cevaplananlar'], ['all', 'Hepsi']].map(([k, t]) => `<button class="btn sm ${filt === k ? '' : 'ghost'}" data-act="helpf" data-k="${kind}" data-f="${k}">${t}</button>`).join('')}</div>
     ${l.map(card).join('') || '<div class="empty">Burada mesaj yok 🎉</div>'}`;
 }
@@ -1155,14 +1158,15 @@ function viewUsers() {
 
 function render() {
   if (!S) return;
-  const v = {overview: viewOverview, analiz: viewAnaliz, products: viewProducts, reviews: viewReviews, accounts: viewAccounts, risk: viewRisk, reports: viewReports, banned: viewBanned, users: viewUsers, blocks: viewBlocks, catreq: viewCatReqs, help: viewHelps, feedback: viewFeedback, crash: viewCrash, photos: viewPhotos}[tab];
+  const v = {overview: viewOverview, analiz: viewAnaliz, products: viewProducts, reviews: viewReviews, accounts: viewAccounts, risk: viewRisk, reports: viewReports, banned: viewBanned, users: viewUsers, blocks: viewBlocks, catreq: viewCatReqs, help: viewHelps, feedback: viewFeedback, bugs: viewBugs, crash: viewCrash, photos: viewPhotos}[tab];
   const nb = groupReports().length; const bd = $('#bdRep'); bd.textContent = nb; bd.classList.toggle('hidden', !nb);
   { const nr = riskItems().length; const b2 = $('#bdRisk'); b2.textContent = nr; b2.classList.toggle('hidden', !nr); }
   { const np = photoItems().filter(phWaiting).length; const b5 = $('#bdPh'); b5.textContent = np > 99 ? '99+' : np; b5.classList.toggle('hidden', !np); }
   { const nc = (S.catReqs || []).filter(r => r.status === 'new').length; const b3 = $('#bdCat'); b3.textContent = nc; b3.classList.toggle('hidden', !nc); }
   { const nh = (S.helps || []).filter(r => r.status === 'new' && !isFb(r)).length; const b4 = $('#bdHelp'); b4.textContent = nh; b4.classList.toggle('hidden', !nh); }
   { const nc = (S.crashes || []).filter(c => c.time && c.time.getTime() > Date.now() - 86400e3).length; const b6 = $('#bdCrash'); b6.textContent = nc; b6.classList.toggle('hidden', !nc); }
-  { const nf2 = (S.helps || []).filter(r => r.status === 'new' && isFb(r)).length; const b5 = $('#bdFb'); b5.textContent = nf2; b5.classList.toggle('hidden', !nf2); }
+  { const nf2 = (S.helps || []).filter(r => r.status === 'new' && isFb(r) && !isBug(r)).length; const b5 = $('#bdFb'); b5.textContent = nf2; b5.classList.toggle('hidden', !nf2); }
+  { const nb2 = (S.helps || []).filter(r => r.status === 'new' && isBug(r)).length; const b7 = $('#bdBug'); b7.textContent = nb2; b7.classList.toggle('hidden', !nb2); }
   { // telefondaki menü düğmesi: açık bölümün adı + bekleyen iş sayısı
     $('#menuNm').textContent = [...document.querySelector('.tab.on').childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim();
     const t = nb + riskItems().length + photoItems().filter(phWaiting).length + (S.catReqs || []).filter(r => r.status === 'new').length + (S.helps || []).filter(r => r.status === 'new').length;
@@ -1231,7 +1235,7 @@ document.addEventListener('click', async e => {
     const r = await ask({title: 'Bu hatanın kayıtları silinsin mi?', body: g.items.length + ' kayıt silinir. Hata tekrar olursa yeniden görünür.', ok: 'Sil', danger: true});
     if (r.ok) run(() => A.delCrashes(g.items.map(x => x.id)), 'Silindi'); return;
   }
-  if (act === 'helpf') { if (d.k === 'fb') fbFilter = d.f; else helpFilter = d.f; render(); return; }
+  if (act === 'helpf') { if (d.k === 'fb') fbFilter = d.f; else if (d.k === 'bug') bugFilter = d.f; else helpFilter = d.f; render(); return; }
   if (act === 'helpacc') { openAccount(d.uid); return; }
   if (act === 'catok' || act === 'catno') {
     const r0 = (S.catReqs || []).find(x => x.id === d.id); if (!r0) return;
@@ -1717,24 +1721,24 @@ async function gate() {
       else { $('#gerr').textContent = 'Kod yanlış'; $('#gc').value = ''; await new Promise(r => setTimeout(r, 1200)); }
     };
     $('#gb').addEventListener('click', () => { if ($('#gc').value.trim()) go(); });
-    // gizli kısayol: yalnızca dokunmatik ekranda — düğmeye 5 kez art arda dokun, sonra en az 5-6 sn basılı tut
-    const gb = $('#gb'); let taps = 0, lastUp = 0, downAt = 0, armed = false, holdT = null;
-    gb.style.touchAction = 'none'; gb.style.userSelect = 'none'; gb.style.webkitUserSelect = 'none';
-    gb.addEventListener('contextmenu', e => e.preventDefault());
-    gb.addEventListener('pointerdown', e => {
+    // gizli kısayol: yalnızca dokunmatik ekranda — logoya 2 kez kısa dokun, sonra logoya basıp 3 sn basılı tut
+    const lg = $('#gate .lg'); let taps = 0, lastUp = 0, downAt = 0, armed = false, holdT = null, armT = null;
+    lg.style.touchAction = 'none'; lg.style.userSelect = 'none'; lg.style.webkitUserSelect = 'none'; lg.style.webkitTouchCallout = 'none'; lg.draggable = false;
+    lg.addEventListener('contextmenu', e => e.preventDefault());
+    lg.addEventListener('pointerdown', e => {
       if (e.pointerType !== 'touch') return;
       downAt = Date.now();
-      if (armed) holdT = setTimeout(() => { holdT = null; res(); }, 5500);
+      if (armed) holdT = setTimeout(() => { holdT = null; res(); }, 3000);
     });
     const up = e => {
       if (e.pointerType !== 'touch') return;
       clearTimeout(holdT); holdT = null;
       const now = Date.now();
-      if (armed) { armed = false; taps = 0; return; }
-      if (now - downAt < 600) { taps = (now - lastUp < 1500 || taps === 0) ? taps + 1 : 1; lastUp = now; if (taps >= 5) { armed = true; setTimeout(() => { armed = false; taps = 0; }, 5000); } }
+      if (armed) { armed = false; taps = 0; clearTimeout(armT); return; }
+      if (now - downAt < 500) { taps = (now - lastUp < 1000 || taps === 0) ? taps + 1 : 1; lastUp = now; if (taps >= 2) { armed = true; armT = setTimeout(() => { armed = false; taps = 0; }, 3000); } }
       else taps = 0;
     };
-    gb.addEventListener('pointerup', up); gb.addEventListener('pointercancel', up);
+    lg.addEventListener('pointerup', up); lg.addEventListener('pointercancel', up);
     $('#gc').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
     $('#gc').focus();
   });
