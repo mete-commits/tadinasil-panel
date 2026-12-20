@@ -11,7 +11,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-/* ── Raf Karnesi panel · sürüm 30 · iki tema: Buz (mavi cam) ve Bordo (sıcak cam) ── */
+/* ── Raf Karnesi panel · sürüm 31 · iki tema: Buz (mavi cam) ve Bordo (sıcak cam) ── */
 :root,[data-theme="buz"]{
   --bgA:#0d3346;--bgB:#1a5b78;--bgC:#0f3a52;--glowA:#4fb0d0;--glowB:#2c7aa8;
   --side:rgba(9,38,55,.46);--sideFg:#f2f9fc;--sideMut:#a9c9d8;--sideOn:rgba(255,255,255,.92);--sideOnFg:#0d2230;--sideHover:rgba(255,255,255,.12);
@@ -362,7 +362,7 @@ main>.meta,#view>.meta{opacity:.8}
 <div id="gate" class="hidden">
   <div class="lbox">
     <img class="lg" src="icon-192.png" alt="Raf Karnesi logosu"><h1>Raf <span style="color:var(--acc)">Karnesi</span></h1>
-    <p>Erişim kodu</p><div style="position:fixed;bottom:8px;right:10px;font-size:11px;color:var(--mut)">sürüm 30</div>
+    <p>Erişim kodu</p><div style="position:fixed;bottom:8px;right:10px;font-size:11px;color:var(--mut)">sürüm 31</div>
     <input id="gc" type="password" placeholder="Kodu yaz" autocomplete="off" style="width:100%;margin-bottom:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg2,#0f141b);color:var(--fg);font:inherit">
     <button class="btn" id="gb" style="width:100%">Devam</button>
     <div class="err" id="gerr"></div>
@@ -372,7 +372,7 @@ main>.meta,#view>.meta{opacity:.8}
 <div id="login" class="hidden">
   <div class="lbox">
     <h1>Raf <span style="color:var(--acc)">Karnesi</span></h1>
-    <p>Yönetim paneli</p><div style="position:fixed;bottom:8px;right:10px;font-size:11px;color:var(--mut)">sürüm 30</div>
+    <p>Yönetim paneli</p><div style="position:fixed;bottom:8px;right:10px;font-size:11px;color:var(--mut)">sürüm 31</div>
     <button class="btn" id="btnLogin" style="width:100%">Google ile giriş yap</button>
     <div style="margin:16px 0 10px;color:var(--mut);font-size:12px">veya e-posta ile</div>
     <input id="em" type="email" placeholder="E-posta" autocomplete="username" style="width:100%;margin-bottom:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--fg);font:inherit">
@@ -407,7 +407,7 @@ main>.meta,#view>.meta{opacity:.8}
       <button class="tab" data-t="bugs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h11l-1.5 4L16 12H5"/></svg>Hata bildirimleri<span class="bd hidden" id="bdBug"></span></button>
       <button class="tab" data-t="crash"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>Çökmeler<span class="bd hidden" id="bdCrash"></span></button>
     </nav>
-    <div class="sidefoot">Giriş yapan<b id="who2"></b><span>sürüm 30</span></div>
+    <div class="sidefoot">Giriş yapan<b id="who2"></b><span>sürüm 31</span></div>
   </aside>
   <div class="mainwrap">
     <header class="top">
@@ -1505,6 +1505,7 @@ const A = {
     const {db, FS} = fb, rr = FS.doc(db, 'products', String(pid), 'reviews', rid);
     const ph = await FS.getDocs(FS.collection(rr, 'photos'));
     await delAll([...ph.docs.map(d => d.ref), rr]);
+    await noteDeleted(pid, rid);
     if (note && note.trim()) await notify(ownerUid, 3, Number(pid) || 0, pname, 'yorumunu kaldırdı. Yöneticinin notu: ' + note.trim());
   },
   // Cevabı yorumun içinden çıkarır; yorumun en güncel hali okunur ki araya giren cevap kaybolmasın
@@ -1515,13 +1516,13 @@ const A = {
     const hit = q.docs.find(x => (x.data().replies || []).some(same)); if (!hit) return;
     await FS.runTransaction(db, async tx => {
       const l = [...((await tx.get(hit.ref)).data()?.replies || [])], i = l.findIndex(same);
-      if (i < 0) return; l.splice(i, 1); tx.update(hit.ref, {replies: l});
+      if (i < 0) return; l.splice(i, 1); tx.update(hit.ref, {replies: l, upd: FS.serverTimestamp()});
     });
   },
   async riskSet(k, pid, id, st) {
     if (DEMO) { const o = k === 'r' ? demoRaw.reviews.find(x => x.id === id) : demoRaw.products.find(x => String(x.id) === String(id)); if (o) o.qstate = st; return recompute(); }
     const {db, FS} = fb;
-    await FS.updateDoc(k === 'r' ? FS.doc(db, 'products', String(pid), 'reviews', id) : FS.doc(db, 'products', String(pid)), {qstate: st});
+    await FS.updateDoc(k === 'r' ? FS.doc(db, 'products', String(pid), 'reviews', id) : FS.doc(db, 'products', String(pid)), {qstate: st, upd: FS.serverTimestamp()});
   },
   async delProduct(pid) {
     if (DEMO) { demoRaw.products = demoRaw.products.filter(p => String(p.id) !== String(pid)); demoRaw.reviews = demoRaw.reviews.filter(r => String(r.pid) !== String(pid)); return recompute(); }
@@ -1530,6 +1531,7 @@ const A = {
     for (const r of rs.docs) { const ph = await FS.getDocs(FS.collection(r.ref, 'photos')); refs.push(...ph.docs.map(d => d.ref), r.ref); }
     const pp = await FS.getDocs(FS.collection(pr, 'photos')); refs.push(...pp.docs.map(d => d.ref));
     refs.push(pr); await delAll(refs);
+    await noteDeleted(pid, '');
   },
   async loadPhotos(k, pid, id) {
     if (DEMO) return [];
@@ -1553,14 +1555,14 @@ const A = {
     const {db, FS} = fb, pr = FS.doc(db, 'products', String(pid));
     const pp = await FS.getDocs(FS.collection(pr, 'photos'));
     await delAll(pp.docs.map(x => x.ref));
-    await FS.updateDoc(pr, {thumb: FS.deleteField(), phCheck: FS.deleteField()});
+    await FS.updateDoc(pr, {thumb: FS.deleteField(), phCheck: FS.deleteField(), upd: FS.serverTimestamp()});
   },
   async delReviewPhotos(pid, rid) {
     if (DEMO) { const r = demoRaw.reviews.find(x => x.id === rid); if (r) r.photos = 0; return recompute(); }
     const {db, FS} = fb, rr = FS.doc(db, 'products', String(pid), 'reviews', rid);
     const ph = await FS.getDocs(FS.collection(rr, 'photos'));
     await delAll(ph.docs.map(x => x.ref));
-    await FS.updateDoc(rr, {photos: 0});
+    await FS.updateDoc(rr, {photos: 0, upd: FS.serverTimestamp()});
   },
   // Kabul edilen kategori başvurusu için ödül (aynı başvuruya bir kez: belge kimliği başvurunun kimliği)
   async aiOk(pid) {
@@ -1596,6 +1598,14 @@ const A = {
     await fb.FS.deleteDoc(fb.FS.doc(fb.db, 'reports', id));
   },
 };
+// Silme notu: telefonlar yalnız değişeni indirdiği için silineni buradan öğrenir.
+// Silmeden sonra ayrı yazılır; yazılamazsa silme yine geçerlidir.
+async function noteDeleted(pid, rid) {
+  const {db, FS} = fb;
+  try {
+    await FS.setDoc(FS.doc(db, 'deletions', rid ? 'r_' + rid : 'p_' + pid), {pid: String(pid), rid: rid || '', upd: FS.serverTimestamp()});
+  } catch (e) { console.warn('Silme notu yazılamadı', e); }
+}
 async function delAll(refs) {
   const {db, FS} = fb;
   for (let i = 0; i < refs.length; i += 400) { const b = FS.writeBatch(db); refs.slice(i, i + 400).forEach(r => b.delete(r)); await b.commit(); }
