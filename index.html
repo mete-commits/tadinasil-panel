@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f3a52">
-<script>(function(){var t="buz";try{t=localStorage.getItem("tp_theme")||"buz"}catch(e){}if(t!=="bordo"&&t!=="cam")t="buz";document.documentElement.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="bordo"?"#7d4c52":t==="cam"?"#07080f":"#0f3a52";})();</script>
+<script>(function(){var t="buz";try{t=localStorage.getItem("tp_theme")||"buz"}catch(e){}if(t!=="bordo"&&t!=="cam"&&t!=="bej")t="buz";document.documentElement.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="bordo"?"#7d4c52":t==="cam"?"#07080f":"#0f3a52";})();</script>
 <meta name="robots" content="noindex,nofollow">
 <title>Raf Karnesi • Yönetim Paneli</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -31,6 +31,16 @@
   --acc:#a3264b;--teal:#2a9d8f;--blue:#5b6ee1;--pink:#d0587e;--red:#c03a3a;--yel:#c98d17;--grn:#3f9a5e;
   --feat1:#6e1530;--feat2:#b3345a;--focus:#a3264b;
   --theme-meta:#7d4c52;
+}
+[data-theme="bej"]{
+  --bgA:#f7ecd9;--bgB:#f0dcb9;--bgC:#e9cb97;--glowA:#fff6e4;--glowB:#f5b86e;
+  --side:rgba(255,249,238,.58);--sideFg:#3b2a1a;--sideMut:#8a6d50;--sideOn:rgba(255,255,255,.92);--sideOnFg:#3b2a1a;--sideHover:rgba(255,255,255,.28);
+  --stage:rgba(255,250,240,.42);--stageLine:rgba(255,255,255,.55);
+  --card:rgba(255,251,244,.84);--bg2:rgba(255,255,255,.6);--sheet:#fcf5ea;--line:rgba(90,60,20,.12);
+  --fg:#3b2a1a;--mut:#7a6148;--ink:#2a1d12;--inkFg:#ffffff;
+  --acc:#ff7a1a;--teal:#159a9c;--blue:#2f86c9;--pink:#d14f86;--red:#d64545;--yel:#d99a00;--grn:#2e9e5b;
+  --feat1:#c8600f;--feat2:#ff9a3d;--focus:#ff7a1a;
+  --theme-meta:#c9a878;
 }
 :root{--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--r-s:8px;--r-m:12px;--r-l:16px;--r-xl:22px;--t:.18s}
 *{box-sizing:border-box}
@@ -140,6 +150,7 @@ html[data-glass="on"] .panel,html[data-glass="on"] .card,html[data-glass="on"] .
 .seg button i{width:10px;height:10px;border-radius:50%;display:inline-block;border:1px solid rgba(255,255,255,.7)}
 .seg button[data-th="buz"] i{background:linear-gradient(135deg,#3aa6cf,#0d3346)}
 .seg button[data-th="bordo"] i{background:linear-gradient(135deg,#d77a8f,#6e1530)}
+.seg button[data-th="bej"] i{background:linear-gradient(135deg,#fff6e4,#e9cb97)}
 .seg button.on{background:#fff;color:#111}
 main{max-width:1240px;margin:10px auto 24px;padding:16px;background:var(--stage);border:1px solid var(--stageLine);border-radius:28px}
 @media(max-width:640px){main{margin:8px;padding:10px;border-radius:20px}.top{padding:12px 12px 2px;flex-wrap:wrap}.hello{flex:1 1 100%}.hello h1{font-size:19px}.seg button span{display:none}}
@@ -413,7 +424,7 @@ main>.meta,#view>.meta{opacity:.8}
     <header class="top">
       <div class="hello"><h1 id="hello">Merhaba</h1><div class="sub" id="today"></div></div>
       <div class="sp"></div>
-      <div class="seg" role="group" aria-label="Tema"><button data-th="buz"><i></i><span>Buz</span></button><button data-th="bordo"><i></i><span>Bordo</span></button></div><label class="gsw" title="Cam (liquid glass) yüzeyler"><input type="checkbox" id="glassSw"><span class="gtr"><i></i></span><span>Glass</span></label>
+      <div class="seg" role="group" aria-label="Tema"><button data-th="buz"><i></i><span>Buz</span></button><button data-th="bordo"><i></i><span>Bordo</span></button><button data-th="bej"><i></i><span>Bej</span></button></div><label class="gsw" title="Cam (liquid glass) yüzeyler"><input type="checkbox" id="glassSw"><span class="gtr"><i></i></span><span>Glass</span></label>
       <span class="who hidden" id="who"></span>
       <button class="ib" id="btnRefresh" title="Yenile" aria-label="Yenile"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
       <button class="ib" id="btnOut" title="Çıkış" aria-label="Çıkış"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg></button>
@@ -431,7 +442,7 @@ main>.meta,#view>.meta{opacity:.8}
 <script>
 (function(){
   var root=document.documentElement, meta=document.querySelector('meta[name="theme-color"]');
-  function apply(t){root.setAttribute('data-theme',t);if(meta)meta.content=t==='bordo'?'#7d4c52':'#0f3a52';window.dispatchEvent(new Event('temadegisti'));
+  function apply(t){root.setAttribute('data-theme',t);if(meta)meta.content=t==='bordo'?'#7d4c52':t==='bej'?'#c9a878':'#0f3a52';window.dispatchEvent(new Event('temadegisti'));
     document.querySelectorAll('.seg button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-th')===t);b.setAttribute('aria-pressed',b.getAttribute('data-th')===t)});
     try{localStorage.setItem('tp_theme',t)}catch(e){}}
   document.querySelectorAll('.seg button').forEach(function(b){b.addEventListener('click',function(){apply(b.getAttribute('data-th'))})});
