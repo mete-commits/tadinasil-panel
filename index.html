@@ -533,6 +533,7 @@ main>.meta,#view>.meta{opacity:.8}
 </script>
 <script type="module">
 import cfg from './firebase-config.js';
+import {vitrinItems, vitrinChunks, vitrinKey} from './vitrin.js';
 
 /* ─────────────  yardımcılar  ───────────── */
 const $ = s => document.querySelector(s);
@@ -704,7 +705,7 @@ function viewOverview() {
     pnl('cities', 'Şehirler <span>yorumlara göre</span>', hbars(S.cities, 'var(--pink)')),
     pnl('markets', 'Marketler <span>yorumlara göre</span>', hbars(S.markets, 'var(--grn)')),
   ].join('');
-  return `${riskHtml}
+  return `${riskHtml}${vitCard()}
   <div class="vhead min"><button class="btn ghost sm" data-act="wedit" data-pg="overview">Kartları düzenle</button></div>
   ${P('now', `<div class="panel now"><div class="nowv"><span class="dot"></span><b>${nf(online)}</b><span>şu an aktif<br><i>son 5 dk</i></span></div>
     <div class="nowl"><div><b>${nf(rH)}</b> yorum · <b>${nf(pH)}</b> ürün <span>bu saat (${String(d0.getHours()).padStart(2, '0')}:00 –)</span></div>
@@ -1239,6 +1240,16 @@ document.addEventListener('click', async e => {
   }
   if (act === 'phpdel') { const r = await ask({title: 'Ürünün fotoğrafları silinsin mi?', body: 'Ürün kalır, sadece fotoğrafları ve küçük resmi silinir.', ok: 'Sil', danger: true}); if (r.ok) run(() => A.delProductPhotos(d.pid), 'Ürün fotoğrafları silindi'); return; }
   if (act === 'phrdel') { const r = await ask({title: 'Yorumun fotoğrafları silinsin mi?', body: 'Yorum kalır, sadece fotoğrafları silinir.', ok: 'Sil', danger: true}); if (r.ok) run(() => A.delReviewPhotos(d.pid, d.id), 'Yorum fotoğrafları silindi'); return; }
+  if (act === 'vitrin') {
+    if (!vitReady()) return toast('Veriler henüz hazır değil');
+    if (!vitInfo()) {
+      const r = await ask({title: 'Misafir vitrini oluşturulsun mu?', body: 'Ürün adı, marka, küçük fotoğraf, ortalama puan ve yorum sayısı internette herkese açık olur. Ekleyenin kimliği, konumu ve şehri yazılmaz.', ok: 'Oluştur'});
+      if (!r.ok) return;
+    }
+    vit.err = '';
+    vitPublish().then(() => toast('Vitrin güncellendi')).catch(() => {});
+    return;
+  }
   if (act === 'catf') { catFilter = d.f; render(); return; }
   if (act === 'crashst') { crashOpen = crashOpen === d.k ? null : d.k; render(); return; }
   if (act === 'crashdel') {
@@ -1472,7 +1483,13 @@ function startLive() {
   const {db, FS} = fb, {collection, collectionGroup, onSnapshot, query, orderBy, limit} = FS;
   const sub = (q, key, map, label) => subs.push(onSnapshot(q, snap => {
     raw[key] = snap.docs.map(map); warnSet(key); lastChange = new Date(); setLive(true); recompute();
+    if (!snap.metadata.fromCache) vit.ready[key] = true;
+    if (key === 'products' || key === 'reviews') vitSchedule();
   }, e => { setLive(false); warnSet(key, label + ' okunamadı: ' + (e.message || e) + (/permission/i.test(String(e.message || e)) ? HINT : '')); }));
+  subs.push(onSnapshot(collection(db, 'vitrin'), snap => {
+    vit.docs = snap.docs.map(d => ({id: d.id, items: d.data().items || [], n: d.data().n || 0, at: ts(d.data().at)}));
+    recompute(); vitSchedule();
+  }, () => { vit.docs = []; vit.err = 'Vitrin okunamadı: güvenlik kuralı henüz yayınlanmamış olabilir.'; recompute(); }));
   sub(collection(db, 'products'), 'products', mapProduct, 'Ürünler');
   sub(collectionGroup(db, 'reviews'), 'reviews', mapReview, 'Yorumlar');
   sub(query(collection(db, 'accounts'), orderBy('lastSeen', 'desc'), limit(2000)), 'accounts', mapAccount, 'Hesaplar');
@@ -1493,7 +1510,49 @@ async function cleanCrashes() {
     if (!q.empty) await delAll(q.docs.map(x => x.ref));
   } catch {}
 }
-function stopLive() { subs.forEach(u => { try { u(); } catch {} }); subs = []; clearInterval(countT); S = null; }
+function stopLive() { subs.forEach(u => { try { u(); } catch {} }); subs = []; clearInterval(countT); S = null; clearTimeout(vit.t); Object.assign(vit, {docs: null, err: '', ready: {}}); }
+
+/* ── misafir vitrini ── */
+// İlk kez yalnız düğmeyle oluşturulur. Sonra panel açıkken ürün / yorum
+// değiştikçe kendiliğinden güncellenir (30 sn bekleyip toplu yazar).
+const vit = {docs: null, err: '', ready: {}, busy: false, t: null};
+function vitItems() { return vitrinItems(raw.products, raw.reviews); }
+function vitPublished() { return (vit.docs || []).filter(d => d.id !== 'bilgi').flatMap(d => d.items); }
+function vitInfo() { return (vit.docs || []).find(d => d.id === 'bilgi'); }
+function vitStale() { return vitrinKey(vitItems()) !== vitrinKey(vitPublished()); }
+// yarım veriyle yazılmasın: üç liste de sunucudan gelmiş olmalı
+function vitReady() { return !DEMO && fb && vit.docs && vit.ready.products && vit.ready.reviews; }
+function vitSchedule() {
+  clearTimeout(vit.t);
+  if (!vitReady() || !vitInfo() || vit.busy || vit.err || !vitStale()) return;
+  vit.t = setTimeout(() => vitPublish().catch(() => {}), 30000);
+}
+async function vitPublish() {
+  if (!vitReady() || vit.busy) return;
+  clearTimeout(vit.t); vit.busy = true; vit.err = '';
+  try {
+    const {db, FS} = fb, items = vitItems(), chunks = vitrinChunks(items);
+    const old = vit.docs.map(d => d.id);
+    for (let i = 0; i < chunks.length; i++) await FS.setDoc(FS.doc(db, 'vitrin', 'p' + i), {items: chunks[i]});
+    for (const id of old) if (id !== 'bilgi' && !(Number(id.slice(1)) < chunks.length)) await FS.deleteDoc(FS.doc(db, 'vitrin', id));
+    // en son bu yazılır: telefonlar yeni listeyi buradan anlar
+    await FS.setDoc(FS.doc(db, 'vitrin', 'bilgi'), {n: items.length, at: FS.serverTimestamp()});
+  } catch (e) {
+    vit.err = /permission/i.test(String(e.message || e)) ? 'Yazılamadı: vitrin için güvenlik kuralı henüz yayınlanmamış.' : 'Güncellenemedi: ' + (e.code || e.message || e);
+    throw e;
+  } finally { vit.busy = false; recompute(); }
+}
+function vitCard() {
+  if (DEMO) return '';
+  const info = vit.docs && vitInfo();
+  const durum = vit.err ? vit.err
+    : !vit.docs || !vit.ready.products || !vit.ready.reviews ? 'Kontrol ediliyor…'
+    : !info ? 'Henüz oluşturulmadı. iPhone’da “Daha sonra” yazısı görünmüyor.'
+    : (vitStale() ? 'Güncellenecek değişiklik var.' : 'Güncel.') + ' ' + nf(info.n) + ' ürün · son yazım ' + (info.at ? fmtDate(info.at) : '—');
+  return `<div class="panel"><h3>Misafir vitrini <span>üye olmadan gezenlerin gördüğü liste</span></h3>
+    <p style="margin:0 0 10px">${esc(durum)}</p>
+    <button class="btn sm" data-act="vitrin">${info ? 'Şimdi güncelle' : 'Vitrini oluştur'}</button></div>`;
+}
 
 /* ── yönetici işlemleri ── */
 const A = {
